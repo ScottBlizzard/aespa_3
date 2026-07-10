@@ -1,0 +1,18 @@
+Variable Name,Readable Variable Name,Measurement Units,Allowed Values,Definition,Description
+county,County FIPS Code,N/A,5-digit string,The 5-digit Federal Information Processing Standard (FIPS) code.,Uniquely identifies the U.S. county for the observation. Includes leading zeros.
+date,Date,YYYY-MM-DD,Valid calendar dates,The specific calendar date of the time-series observation.,Formatted according to ISO 8601 standards.
+day,Simulation Day,Days,Integer >= 0,The integer index representing the number of days elapsed.,Represents the time step since the start of the simulation period.
+population_size,Population Size,Persons,Integer > 0,Total number of individuals residing in the specified county.,Used as the denominator for proportional calculations.
+ground_truth,Ground Truth Target,Persons,Float >= 0,The observed empirical target metric.,"The actual reported real-world data (e.g., recorded cases) used to benchmark the simulation."
+school_treatment,School Closure Policy,N/A,0 or 1,Binary indicator of a school closure policy intervention. Refers to the factual policy.,"1 = Active intervention, 0 = Inactive. Found in the multi-policy dataset."
+occ_treatment,Occupation Restriction,N/A,0 or 1,Binary indicator of an occupation restriction policy intervention. Refers to the factual policy.,"1 = Active intervention, 0 = Inactive. Found in the multi-policy dataset."
+treatment,Policy Intervention,N/A,0 or 1,Binary indicator for a generalized or single-policy treatment status.,"1 = Active intervention, 0 = Inactive. Found in the single-policy dataset."
+"F-F, CF-F, F-CF, CF-CF",Dual Policy Scenarios,Cases,Float >= 0,The number of cases in specific Factual (F) and Counterfactual (CF) dual policy combinations. These numbers were produced using the model.,"Maps to scenarios testing causal effects of combinations (e.g., Factual School & Counterfactual Occupation)."
+"0-F, 0-CF",Single Policy Scenarios,Cases,Float >= 0,The number of cases in specific Factual (F) and Counterfactual (CF) scenarios under a fixed single-policy condition. These numbers were produced using the model.,"Represents scenarios where one policy is held constant (e.g., school = 0)."
+"U19, 20t29, 30t39, 40t49, 50t64, 65A",Age Demographics,Percentage,0.0 to 100.0,The percentage of the county population falling into specific age brackets.,"""U19"" = Under 19, ""20t29"" = 20 to 29, ""65A"" = 65 and Above."
+*_percent_change_from_baseline,Mobility Change,Percentage,Float,The percentage change in mobility for specific locations compared to a pre-intervention baseline.,"Prefixes include retail_and_recreation, grocery_and_pharmacy, parks, transit_stations, workplaces, and residential."
+susceptible_*,Susceptible Proportion,Proportion,0.0 to 1.0,The simulated proportion of the population in the Susceptible compartment.,The suffix denotes the specific factual or counterfactual policy scenario.
+exposed_*,Exposed Proportion,Proportion,0.0 to 1.0,The simulated proportion of the population in the Exposed compartment.,Tracks individuals who have been exposed but are not yet infectious under the appended scenario.
+infected_*,Infected Proportion,Proportion,0.0 to 1.0,The simulated proportion of the population in the Infected compartment.,Tracks currently infectious individuals under the appended scenario.
+recovered_*,Recovered Proportion,Proportion,0.0 to 1.0,The simulated proportion of the population in the Recovered compartment.,Tracks individuals who have recovered and gained immunity under the appended scenario.
+dead_*,Deceased Proportion,Proportion,0.0 to 1.0,The simulated proportion of the population in the Dead compartment.,Tracks cumulative mortality under the appended scenario.

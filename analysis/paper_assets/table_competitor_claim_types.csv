@@ -1,0 +1,6 @@
+method_family,examples,forecast_skill,graph_recovery,effect_fidelity,counterfactual_trajectory,probe_efficiency,paper_role
+forecasting_baseline,"Persistence, VAR, MLP, Chronos",yes,no,only through edited-context rollout,yes in FI-Bench protocol,no,shows forecast skill does not imply intervention fidelity
+observational_graph_discovery,"lagged correlation, Granger-style VAR, PCMCI, DYNOTEARS",not primary,yes,not guaranteed,not primary,no,separates graph claims from do-trajectory/effect claims
+causal_time_foundation_model,"CausalTimePrior, Large Causal Models",varies,yes or latent causal task,model-dependent,possible but not the same audit target,not primary,"direct related work, different training/audit objective"
+active_causal_discovery,"active intervention design, Bayesian active causal discovery",no,yes,not TSFM-specific,not primary,yes,prior art for active intervention selection
+ACST,this project,uses forecaster/representation,not primary,yes,yes,yes,active stress-test for false intervention claims

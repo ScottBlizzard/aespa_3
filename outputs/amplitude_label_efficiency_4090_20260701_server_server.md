@@ -1,0 +1,100 @@
+# Amplitude Label Efficiency Report
+
+Run ID: `amplitude_label_efficiency_4090_20260701_server`
+Rows: `39600`
+Exposure rows: `11430`
+
+## Curve
+
+| Scale | Strategy | Budget | Model | N | InterventionError | EffectError | FalseClaimRate |
+|---:|---|---:|---|---:|---:|---:|---:|
+| 0.5 | acst | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8662 | 0.3668 | 0.037 |
+| 0.5 | acst | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8742 | 0.3755 | 0.050 |
+| 0.5 | acst | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8666 | 0.3674 | 0.063 |
+| 0.5 | acst | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8598 | 0.3610 | 0.027 |
+| 0.5 | acst | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.8582 | 0.3611 | 0.060 |
+| 0.5 | acst | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.8630 | 0.3745 | 0.000 |
+| 0.5 | acst | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7925 | 0.3285 | 0.000 |
+| 0.5 | acst_contrast | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8473 | 0.3570 | 0.093 |
+| 0.5 | acst_contrast | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8518 | 0.3712 | 0.090 |
+| 0.5 | acst_contrast | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8467 | 0.3682 | 0.100 |
+| 0.5 | acst_contrast | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8564 | 0.3790 | 0.080 |
+| 0.5 | acst_contrast | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.8508 | 0.3745 | 0.000 |
+| 0.5 | acst_contrast | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.7967 | 0.3286 | 0.000 |
+| 0.5 | acst_contrast | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7810 | 0.3193 | 0.000 |
+| 0.5 | acst_diverse | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8823 | 0.3868 | 0.000 |
+| 0.5 | acst_diverse | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8413 | 0.3436 | 0.010 |
+| 0.5 | acst_diverse | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8564 | 0.3687 | 0.000 |
+| 0.5 | acst_diverse | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8465 | 0.3530 | 0.000 |
+| 0.5 | acst_diverse | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.8075 | 0.3312 | 0.000 |
+| 0.5 | acst_diverse | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.8020 | 0.3297 | 0.003 |
+| 0.5 | acst_diverse | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7679 | 0.3077 | 0.000 |
+| 0.5 | base_scale1 | 0 | pooled_transformer_gated_base_scale1 | 300 | 0.8402 | 0.3425 | 0.047 |
+| 0.5 | direct | 0 | pooled_transformer_direct | 300 | 2.6003 | 2.1179 | 0.580 |
+| 0.5 | random | 5 | pooled_transformer_gated_amp_adapt | 900 | 0.8674 | 0.3824 | 0.052 |
+| 0.5 | random | 10 | pooled_transformer_gated_amp_adapt | 900 | 0.8472 | 0.3648 | 0.002 |
+| 0.5 | random | 20 | pooled_transformer_gated_amp_adapt | 900 | 0.8518 | 0.3724 | 0.000 |
+| 0.5 | random | 40 | pooled_transformer_gated_amp_adapt | 900 | 0.8145 | 0.3450 | 0.000 |
+| 0.5 | random | 80 | pooled_transformer_gated_amp_adapt | 900 | 0.7975 | 0.3301 | 0.000 |
+| 0.5 | random | 160 | pooled_transformer_gated_amp_adapt | 900 | 0.7948 | 0.3314 | 0.000 |
+| 0.5 | random | 320 | pooled_transformer_gated_amp_adapt | 900 | 0.7653 | 0.3023 | 0.000 |
+| 1.5 | acst | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8371 | 0.4364 | 0.237 |
+| 1.5 | acst | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8202 | 0.4079 | 0.207 |
+| 1.5 | acst | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8170 | 0.3990 | 0.173 |
+| 1.5 | acst | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8085 | 0.3909 | 0.177 |
+| 1.5 | acst | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.7901 | 0.3808 | 0.167 |
+| 1.5 | acst | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.7746 | 0.3508 | 0.103 |
+| 1.5 | acst | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7639 | 0.3256 | 0.083 |
+| 1.5 | acst_contrast | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8359 | 0.4339 | 0.240 |
+| 1.5 | acst_contrast | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8335 | 0.4499 | 0.270 |
+| 1.5 | acst_contrast | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8014 | 0.3947 | 0.193 |
+| 1.5 | acst_contrast | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.7884 | 0.3620 | 0.143 |
+| 1.5 | acst_contrast | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.7853 | 0.3444 | 0.100 |
+| 1.5 | acst_contrast | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.7795 | 0.3284 | 0.093 |
+| 1.5 | acst_contrast | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7730 | 0.3236 | 0.077 |
+| 1.5 | acst_diverse | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8188 | 0.3924 | 0.190 |
+| 1.5 | acst_diverse | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8019 | 0.3981 | 0.217 |
+| 1.5 | acst_diverse | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8015 | 0.3949 | 0.167 |
+| 1.5 | acst_diverse | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.7905 | 0.3724 | 0.147 |
+| 1.5 | acst_diverse | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.7825 | 0.3337 | 0.100 |
+| 1.5 | acst_diverse | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.7813 | 0.3256 | 0.090 |
+| 1.5 | acst_diverse | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7796 | 0.3287 | 0.097 |
+| 1.5 | base_scale1 | 0 | pooled_transformer_gated_base_scale1 | 300 | 0.8320 | 0.3312 | 0.207 |
+| 1.5 | direct | 0 | pooled_transformer_direct | 300 | 2.6676 | 1.9782 | 0.627 |
+| 1.5 | random | 5 | pooled_transformer_gated_amp_adapt | 900 | 0.8267 | 0.3694 | 0.178 |
+| 1.5 | random | 10 | pooled_transformer_gated_amp_adapt | 900 | 0.8173 | 0.3759 | 0.184 |
+| 1.5 | random | 20 | pooled_transformer_gated_amp_adapt | 900 | 0.7997 | 0.3598 | 0.144 |
+| 1.5 | random | 40 | pooled_transformer_gated_amp_adapt | 900 | 0.7923 | 0.3493 | 0.118 |
+| 1.5 | random | 80 | pooled_transformer_gated_amp_adapt | 900 | 0.7798 | 0.3405 | 0.113 |
+| 1.5 | random | 160 | pooled_transformer_gated_amp_adapt | 900 | 0.7726 | 0.3321 | 0.100 |
+| 1.5 | random | 320 | pooled_transformer_gated_amp_adapt | 900 | 0.7676 | 0.3225 | 0.084 |
+| 2 | acst | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8785 | 0.3872 | 0.220 |
+| 2 | acst | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8605 | 0.4093 | 0.243 |
+| 2 | acst | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8507 | 0.3827 | 0.173 |
+| 2 | acst | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8529 | 0.3842 | 0.177 |
+| 2 | acst | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.8096 | 0.3736 | 0.153 |
+| 2 | acst | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.7931 | 0.3480 | 0.093 |
+| 2 | acst | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7778 | 0.3365 | 0.073 |
+| 2 | acst_contrast | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8701 | 0.4417 | 0.273 |
+| 2 | acst_contrast | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8604 | 0.4033 | 0.220 |
+| 2 | acst_contrast | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8335 | 0.3935 | 0.183 |
+| 2 | acst_contrast | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.8167 | 0.3547 | 0.097 |
+| 2 | acst_contrast | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.8068 | 0.3435 | 0.093 |
+| 2 | acst_contrast | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.8013 | 0.3492 | 0.080 |
+| 2 | acst_contrast | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7759 | 0.3203 | 0.073 |
+| 2 | acst_diverse | 5 | pooled_transformer_gated_amp_adapt | 300 | 0.8589 | 0.4237 | 0.253 |
+| 2 | acst_diverse | 10 | pooled_transformer_gated_amp_adapt | 300 | 0.8497 | 0.4124 | 0.237 |
+| 2 | acst_diverse | 20 | pooled_transformer_gated_amp_adapt | 300 | 0.8185 | 0.3833 | 0.180 |
+| 2 | acst_diverse | 40 | pooled_transformer_gated_amp_adapt | 300 | 0.7968 | 0.3527 | 0.127 |
+| 2 | acst_diverse | 80 | pooled_transformer_gated_amp_adapt | 300 | 0.7996 | 0.3443 | 0.080 |
+| 2 | acst_diverse | 160 | pooled_transformer_gated_amp_adapt | 300 | 0.8001 | 0.3444 | 0.087 |
+| 2 | acst_diverse | 320 | pooled_transformer_gated_amp_adapt | 300 | 0.7908 | 0.3485 | 0.127 |
+| 2 | base_scale1 | 0 | pooled_transformer_gated_base_scale1 | 300 | 0.9071 | 0.3442 | 0.210 |
+| 2 | direct | 0 | pooled_transformer_direct | 300 | 2.6542 | 1.9458 | 0.747 |
+| 2 | random | 5 | pooled_transformer_gated_amp_adapt | 900 | 0.8921 | 0.4136 | 0.236 |
+| 2 | random | 10 | pooled_transformer_gated_amp_adapt | 900 | 0.9072 | 0.4263 | 0.218 |
+| 2 | random | 20 | pooled_transformer_gated_amp_adapt | 900 | 0.8239 | 0.3615 | 0.149 |
+| 2 | random | 40 | pooled_transformer_gated_amp_adapt | 900 | 0.8155 | 0.3606 | 0.118 |
+| 2 | random | 80 | pooled_transformer_gated_amp_adapt | 900 | 0.8038 | 0.3588 | 0.104 |
+| 2 | random | 160 | pooled_transformer_gated_amp_adapt | 900 | 0.7734 | 0.3239 | 0.078 |
+| 2 | random | 320 | pooled_transformer_gated_amp_adapt | 900 | 0.7760 | 0.3377 | 0.092 |

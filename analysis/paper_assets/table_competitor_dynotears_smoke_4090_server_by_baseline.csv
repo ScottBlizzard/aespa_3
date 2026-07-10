@@ -1,0 +1,7 @@
+baseline,n,score_mean,pred_edge_mean,true_edge_mean,false_edge_claim_mean,missed_true_edge_mean,correct_mean
+contemporaneous_corr,100,0.8235032323746112,0.99,0.4,0.6,0.01,0.39
+dynotears,100,0.0553603741887578,0.35,0.4,0.0,0.05,0.95
+granger_var_coef,100,0.23639384837400226,0.9,0.4,0.5,0.0,0.5
+lagged_corr,100,0.8704786058873033,1.0,0.4,0.6,0.0,0.4
+oracle_graph,100,0.4,0.4,0.4,0.0,0.0,1.0
+pcmci_parcorr,100,0.9523110845853016,0.7,0.4,0.3,0.0,0.7

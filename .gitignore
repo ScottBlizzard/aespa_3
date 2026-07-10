@@ -1,0 +1,56 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+.venv*/
+
+# Outputs and data
+data/
+tmp/
+outputs/*.json
+outputs/*.json.gz
+outputs/*.jsonl
+outputs/*.npz
+outputs/*.pt
+outputs/*.pth
+outputs/*.tgz
+outputs/*.txt
+outputs/*.log
+
+# Keep readable summaries and README files
+!outputs/*.md
+!outputs/README.md
+
+# External assets: do not push model weights or large raw data.
+external/*
+!external/epicf/
+external/epicf/*
+!external/epicf/data_dictionary.csv
+
+# Large paper PDFs are local literature assets
+papers/pdfs/*.pdf
+
+# Keep CSV/Markdown paper assets, but avoid pushing every historical smoke plot.
+analysis/paper_assets/*.png
+analysis/paper_assets/*.pdf
+analysis/paper_assets/*.svg
+!analysis/paper_assets/figure_n27_exposure_repair_separation.png
+!analysis/paper_assets/figure_n27_exposure_repair_separation.pdf
+!analysis/paper_assets/figure_n27_exposure_repair_separation.svg
+!analysis/paper_assets/figure1_forecast_intervention_gap.png
+!analysis/paper_assets/figure2_active_exposure.png
+!analysis/paper_assets/figure3_boundary_dashboard.png
+
+# LaTeX build byproducts
+aaai2027/*.aux
+aaai2027/*.bbl
+aaai2027/*.blg
+aaai2027/*.log
+aaai2027/*.out
+aaai2027/*.synctex.gz
+
+# OS/editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/

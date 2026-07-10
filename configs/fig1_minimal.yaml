@@ -1,0 +1,16 @@
+run_id: fig1_minimal
+seeds: "0:20"
+traps:
+  - common_driver
+  - proxy_variable
+  - delayed_effect
+  - regime_switch
+  - seasonal_confounding
+train_length: 360
+horizon: 24
+noise_scale: 0.08
+models:
+  - persistence
+  - ridge_var_lag4
+  - ridge_var_lag12
+  - mlp_lag12

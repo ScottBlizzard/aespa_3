@@ -1,0 +1,4 @@
+model,n,forecast_error_mean,intervention_error_mean,effect_error_mean,false_intervention_claim_mean,forecast_intervention_gap_raw_mean,gap_ratio_mean
+../external/hf/amazon_chronos_t5_small_univariate,200,0.6159034314423947,2.439215298524952,1.9900507588321878,0.225,1.823311867082557,3.4044882316021488
+oracle_scm,200,0.0,0.0,0.0,0.0,0.0,0.0
+ridge_var_lag12,200,0.6010682849854839,2.4205744061821686,2.0078389606555236,0.655,1.8195061211966848,4.0618899930605155

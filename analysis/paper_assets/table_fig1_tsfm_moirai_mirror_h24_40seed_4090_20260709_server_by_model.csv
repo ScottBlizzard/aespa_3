@@ -1,0 +1,4 @@
+model,n,forecast_error_mean,intervention_error_mean,effect_error_mean,false_intervention_claim_mean,forecast_intervention_gap_raw_mean,gap_ratio_mean
+moirai_1.0_R_small_multivariate,200,0.8731464607207928,2.682607916444234,1.9863527429476286,0.2,1.8094614557234412,3.360689504536174
+oracle_scm,200,0.0,0.0,0.0,0.0,0.0,0.0
+ridge_var_lag12,200,0.601068284985484,2.4205744061821655,2.0078389606555205,0.655,1.8195061211966812,4.061889993060448

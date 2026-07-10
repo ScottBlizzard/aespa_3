@@ -1,0 +1,5 @@
+baseline,n,score_mean,pred_edge_mean,true_edge_mean,false_edge_claim_mean,missed_true_edge_mean,correct_mean
+contemporaneous_corr,500,0.8223659983058739,0.994,0.4,0.6,0.006,0.394
+granger_var_coef,500,0.23896314021103646,0.864,0.4,0.464,0.0,0.536
+lagged_corr,500,0.8700893989081152,1.0,0.4,0.6,0.0,0.4
+oracle_graph,500,0.4,0.4,0.4,0.0,0.0,1.0

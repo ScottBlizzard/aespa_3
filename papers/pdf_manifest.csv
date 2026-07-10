@@ -1,0 +1,17 @@
+file,url,status
+active_intervention_design_2022.pdf,https://arxiv.org/pdf/2209.04744,downloaded
+bayesian_active_causal_discovery_multifidelity_2023.pdf,https://proceedings.neurips.cc/paper_files/paper/2023/file/c9d9659d1d960b53e8121469ef1f2df5-Paper-Conference.pdf,downloaded
+causalimpact_2015.pdf,https://research.google.com/pubs/archive/41854.pdf,downloaded
+causaltime_iclr2024.pdf,https://proceedings.iclr.cc/paper_files/paper/2024/file/0c79d6ed1788653643a1ac67b6ea32a7-Paper-Conference.pdf,downloaded
+causaltimeprior_2026.pdf,https://arxiv.org/pdf/2603.11090,downloaded
+chronos_2024.pdf,https://arxiv.org/pdf/2403.07815,downloaded
+counterfactual_recurrent_network_2020.pdf,https://arxiv.org/pdf/2002.04083,downloaded
+dynotears_aistats2020.pdf,https://proceedings.mlr.press/v108/pamfil20a/pamfil20a.pdf,downloaded
+experimental_design_causal_models_scale_2022.pdf,https://arxiv.org/pdf/2203.02016,downloaded
+large_causal_models_temporal_cd_2026.pdf,https://arxiv.org/pdf/2602.18662,downloaded
+moirai_icml2024.pdf,https://arxiv.org/pdf/2402.02592,downloaded
+moment_icml2024.pdf,https://raw.githubusercontent.com/mlresearch/v235/main/assets/goswami24a/goswami24a.pdf,downloaded
+realtcd_cikm2024.pdf,https://arxiv.org/pdf/2404.14786,downloaded
+tecdi_cikm2023.pdf,https://mn.cs.tsinghua.edu.cn/xinwang/PDF/papers/2023_Causal%20Discovery%20in%20Temporal%20Domain%20from%20Interventional%20Data.pdf,downloaded
+timesfm_icml2024.pdf,https://raw.githubusercontent.com/mlresearch/v235/main/assets/das24c/das24c.pdf,downloaded
+tcdf_2019.pdf,https://www.mdpi.com/2504-4990/1/1/19/pdf,failed_403_index_url_available
