@@ -28,7 +28,7 @@ external/epicf/*
 !external/epicf/data_dictionary.csv
 
 # Large paper PDFs are local literature assets
-papers/pdfs/*.pdf
+papers/**/*.pdf
 
 # Keep CSV/Markdown paper assets, but avoid pushing every historical smoke plot.
 analysis/paper_assets/*.png
@@ -54,3 +54,6 @@ aaai2027/*.synctex.gz
 Thumbs.db
 .idea/
 .vscode/
+
+# Local credentials
+gptkey.txt

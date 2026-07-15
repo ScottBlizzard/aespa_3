@@ -1,6 +1,6 @@
 # Theory Notes and Proof Sketches
 
-> Last updated: 2026-07-01  
+> Last updated: 2026-07-11
 > Purpose: keep definitions, toy separations, and theorem claims aligned with experiments.
 
 ---
@@ -184,15 +184,17 @@ label, a usable method needs a surrogate. ACST is one surrogate:
 score(a) = predicted_effect_magnitude(a) / (observational_forecast_error(a) + epsilon)
 ```
 
-The N27 upgrade tests a broader surrogate family:
+The N27 upgrade tested a broader heuristic family:
 
 ```text
 effect-only: large predicted intervention effects.
 forecast-confidence/product-risk: large effects under low forecast error.
-BICD: weighted surrogate for effect size, forecast confidence, and representation shift.
+BICD: weighted surrogate for effect size, realized forecast accuracy, and the
+      norm of the concatenated probe feature vector.
 BICD-diverse: BICD plus coverage in representation space.
 BICD-adaptive: sequential BICD with revealed false-claim labels.
-oracle_false: an upper bound that uses true false-claim labels only for headroom.
+oracle_false: true false-claim labels with effect-error tie-breaking. This is a
+              severity oracle, not a neutral discovery oracle.
 ```
 
 Key empirical question:
@@ -202,23 +204,398 @@ Are the probes that maximize false-claim discovery also the probes that best
 repair the model after labels are collected?
 ```
 
-High-ceiling hypothesis:
+N28 high-ceiling hypothesis:
 
 ```text
-No. Exposure and repair are different active-learning objectives. A selector can
-be excellent for finding unsupported do-claims while being poor for calibration.
-This separation is a method-level contribution, not a benchmark-only result.
+Failure-search acquisition can produce label sets that are poor for held-out
+post-hoc correction. The strong version requires showing that the gap survives
+random, diverse, and mechanism-stratified tie-breaking among discovery-optimal
+sets. The weaker version is an acquisition-bias and mechanism-coverage result.
 ```
 
-Evidence status:
+Current evidence status:
 
 ```text
-N27 implementation added. Full 4090 experiment pending.
+N28 shows that the gap survives random, diverse, and mechanism-stratified
+tie-breaking among discovery-optimal false-label sets on a disjoint pool. N29
+replicates the frontier across five model seeds and ten pools per model. The
+claim remains an existence result plus a replicated synthetic phenomenon, not
+a theorem that every failure-search policy must repair poorly.
 ```
 
 ---
 
-## 7. Claim Ladder
+## 7. Discovery--Correction Objective Separation
+
+For candidate pool `A`, audit set `S`, false-claim indicator `f(a)`, correction
+learner `C`, and held-out intervention distribution `P`, define
+
+```text
+D(S) = sum_{a in S} f(a)
+R(S) = E_{a ~ P}[loss(C(S), a)].
+```
+
+**Proposition 1 (linear-reader discovery--correction separation).** For every
+integer budget `B >= 1`, desired gap `G > 0`, and fixed ridge parameter
+`lambda >= 0`, there is a finite audit pool for which the unique size-`B`
+discovery optimum has squared deployment risk at least `G` above a
+same-budget representative set under a standard linear ridge correction
+reader.
+
+**Construction.** Let the pool contain `2B` probes:
+
+```text
+A = {f_1, ..., f_B, r_1, ..., r_B}.
+```
+
+The audited forecaster claims effect `M` on every probe. The false-claim labels
+are `f(f_j)=1` and `f(r_j)=0`: probe `f_j` has true effect zero and correction
+feature `0 in R^B`, while `r_j` has true effect `M` and correction feature the
+`j`th standard basis vector `e_j`. The held-out distribution is uniform on the
+`B` pairs `(e_j,M)`.
+
+Use the conventional ridge reader
+
+```text
+min_{a,beta} sum_{(x,y) in S} (y-a-x^T beta)^2
+             + lambda ||beta||_2^2,
+```
+
+with an unpenalized intercept and the minimum-norm slope convention when
+`lambda=0`.
+
+**Proof.** A size-`B` set can attain discovery utility `B` by selecting
+`S_F={f_1,...,f_B}`. Because the pool contains exactly `B` positive false-claim
+labels, any size-`B` set with utility `B` must contain every `f_j`; hence `S_F`
+is the unique discovery optimum. On this set every feature and target is zero,
+so the fitted intercept and minimum-norm slope are zero. It predicts zero on
+every held-out point and
+
+```text
+R(S_F) = (1/B) sum_j (0-M)^2 = M^2.
+```
+
+The representative set `S_R={r_1,...,r_B}` admits `(a,beta)=(M,0)`, which has
+zero residual and zero penalty for every `lambda >= 0`. It therefore predicts
+`M` everywhere and has `R(S_R)=0`. Choosing `M>sqrt(G)` gives
+`R(S_F)-R(S_R)=M^2>G`, without a discovery tie. QED.
+
+For no-intercept ridge, the representative coefficient is
+`beta_j=M/(1+lambda)`, so the risk gap is
+
+```text
+M^2 (1+2 lambda)/(1+lambda)^2.
+```
+
+This is positive for every fixed finite `lambda`; scaling `M` again makes the
+gap arbitrary. The construction is a worst-case separation for standard
+linear readers, not an impossibility theorem for every learner or real pool.
+N28/N29 separately test whether the phenomenon survives realistic nonlinear
+readers, discovery-optimal tie rules, model seeds, and disjoint pools.
+
+### Reader-Aware Alignment Characterization
+
+The separation can be tied to the information directions needed by a standard
+linear reader. Let a noiseless, well-specified no-intercept correction problem
+have queried design matrix `X_S`, target `y_S=X_S theta`, information matrix
+`A_S=X_S^T X_S`, and deployment covariance `Sigma=E_P[x x^T]`. For
+`lambda>0`, ridge gives
+
+```text
+beta_hat_S = (A_S + lambda I)^(-1) A_S theta
+```
+
+and hence the exact deployment risk
+
+```text
+R_lambda(S)
+  = lambda^2 theta^T (A_S + lambda I)^(-1)
+      Sigma (A_S + lambda I)^(-1) theta.                 (7.1)
+```
+
+At `lambda=0`, the minimum-norm solution gives
+
+```text
+R_0(S) = theta^T P_null(A_S) Sigma P_null(A_S) theta.    (7.2)
+```
+
+**Lemma (shared-eigenbasis risk decomposition).** Suppose all selected-set
+information matrices under comparison and `Sigma` share an orthonormal
+eigenbasis. If their eigenvalues are `a_S,k` and `sigma_k`, and the target
+coordinates are `vartheta_k`, then
+
+```text
+R_lambda(S)
+  = sum_k sigma_k vartheta_k^2
+      [lambda/(a_S,k + lambda)]^2,                       (7.3)
+```
+
+where the bracket at `lambda=0` is `1{a_S,k=0}`.
+
+**Proof.** Rotate (7.1) into the shared eigenbasis. Both inverse factors and
+`Sigma` are diagonal, so the quadratic form is the stated coordinate sum. At
+zero penalty, the minimum-norm fit retains exactly the coordinates with
+positive selected information, which gives the indicator limit. QED.
+
+**Alignment corollary.** If a set `S` has at least as much selected information
+as every equal-budget competitor in every direction with
+`sigma_k vartheta_k^2>0`, then `S` minimizes correction risk. In particular,
+suppose there are exactly `B` false candidates at budget `B`, and every false
+candidate contributes at least as much squared loading as every valid candidate
+in each reader-relevant direction. The failure set is the unique discovery
+optimum and coordinatewise dominates every size-`B` replacement, so it is also
+correction-optimal. This is a substantive alignment condition: failure
+membership must be comonotone with correction information in every named
+deployment-relevant target direction.
+
+**Missing-direction corollary.** If a unique discovery set and a representative
+set have equal information on all relevant directions except `k`, with
+`a_F,k=0`, `a_R,k=a>0`, and `sigma_k vartheta_k^2>0`, then
+
+```text
+R_lambda(S_F)-R_lambda(S_R)
+  = sigma_k vartheta_k^2
+      {1-[lambda/(a+lambda)]^2} > 0.                     (7.4)
+```
+
+At zero penalty the gap is `sigma_k vartheta_k^2`; scaling the target coordinate
+makes it arbitrary. N61's no-intercept construction sets `a_F,k=0`,
+`a_R,k=1`, `sigma_k=1/B`, and `vartheta_k=M` for every coordinate. Summing
+(7.4) recovers `M^2(1+2 lambda)/(1+lambda)^2` exactly.
+
+The decomposition is exact for the stated well-specified linear class. It is
+not a simultaneous-diagonalization claim for arbitrary pools and does not
+characterize nonlinear or misspecified readers.
+
+## 8. Logged Audit Allocation
+
+At step `t`, let `R_t` be the remaining pool, `s_t` the highest failure-posterior
+candidate, and `c_t` the farthest coverage candidate. The N30 family queries
+
+```text
+q_t(i) = epsilon / |R_t|
+       + (1 - epsilon) alpha 1{i = s_t}
+       + (1 - epsilon) (1 - alpha) 1{i = c_t}.
+```
+
+Immediate support guarantee:
+
+```text
+q_t(i) >= epsilon / |R_t| > 0 for every i in R_t.
+```
+
+Therefore every realized query has a logged finite inverse conditional
+propensity. This support guarantee alone does not make naive adaptive IPW
+stable or prove unbiased held-out correction. N30 explicitly tests that issue:
+raw IPW fails its ESS gate, clipping stabilizes ESS, and paired hierarchical
+intervals show no reliable correction advantage over unweighted fitting. The
+paper should present unweighted correction as the default and clipped IPW as a
+sensitivity analysis.
+
+---
+
+## 9. Information-Certified Active Search
+
+Let `phi(a) in R^d` be the fixed correction-design feature of intervention
+probe `a`. Consider a Bayesian linear correction model
+
+```text
+theta ~ N(0, lambda^-1 I)
+y_a = phi(a)^T theta + epsilon_a,  epsilon_a ~ N(0, 1).
+```
+
+For queried set `S`, define
+
+```text
+V_S = lambda I + sum_{a in S} phi(a) phi(a)^T
+Sigma_P = E_{a ~ P_deploy}[phi(a) phi(a)^T]
+A(S) = trace(Sigma_P V_S^-1).
+```
+
+`A(S)` is the A-optimal deployment information risk. Pure A-optimal support
+greedily minimizes it at every prefix. ICAS uses full-candidate ENS as its
+failure-discovery value, but restricts candidate `a` at step `t` to
+
+```text
+A(S_{t-1} union {a}) <= kappa A(S_t^A),
+```
+
+where `S_t^A` is the size-`t` pure A-optimal prefix and `kappa=1.5` is locked
+on calibration pools.
+
+**Proposition 2 (prefix information certificate).** Under the Bayesian linear
+model above, the deployment-integrated posterior variance after querying `S`
+is exactly `A(S)`. Therefore, whenever the ICAS feasible set is nonempty, its
+updated prefix has integrated posterior variance at most `kappa` times that of
+the pure A-optimal prefix of the same size. Among all candidates satisfying
+that certificate, ICAS selects the largest one-step nonmyopic ENS value.
+
+**Proof.** Bayesian linear regression gives posterior covariance
+`Cov(theta | S)=V_S^-1`. For a deployment feature `phi`, posterior predictive
+variance due to parameter uncertainty is `phi^T V_S^-1 phi`. Taking expectation
+over deployment and applying the cyclic trace identity gives
+
+```text
+E_P[phi^T V_S^-1 phi]
+  = trace(E_P[phi phi^T] V_S^-1)
+  = trace(Sigma_P V_S^-1)
+  = A(S).
+```
+
+The first statement now follows directly from the ICAS feasibility test. The
+second follows from choosing the maximum ENS score inside that feasible set.
+QED.
+
+The implementation uses Sherman--Morrison rank-one updates to score every
+remaining candidate. If accumulated search choices make the prefix constraint
+temporarily infeasible, ICAS queries the minimum-information-risk candidate and
+logs a `certificate_fallback`. On the 50 untouched model-pool units, fallback
+query rates are `0/250`, `3/500`, `29/1000`, and `21/2000` at budgets
+5/10/20/40. The proposition applies to feasible updates, not fallback steps.
+
+This certificate controls posterior variance for the specified linear design;
+it does not guarantee realized false-claim loss or nonlinear gated-readout
+risk. Those quantities are tested independently on held-out correction seeds.
+
+---
+
+## 10. Radius-Certified Nonlinear Support
+
+Let `phi` be a fixed representation, let `P` be a finite reference support,
+and let a selected query set `S` reveal trajectory labels `y_s`. Define
+
+```text
+C(S) = max_{x in P} min_{s in S} ||phi(x) - phi(s)||_2^2.
+```
+
+Let `h(phi(x))` denote the true effect trajectory. Assume `h` is L-Lipschitz
+on the represented support and each queried trajectory has bounded label error
+`||y_s - h(phi(s))|| <= epsilon`. The nearest-neighbor correction rule is
+`g_S(x)=y_{s(x)}`, where `s(x)` is the selected point closest to `x`.
+
+**Proposition 3 (worst-support radius certificate).** For every selected set
+`S`,
+
+```text
+max_{x in P} ||g_S(x) - h(phi(x))||
+  <= L sqrt(C(S)) + epsilon.
+```
+
+Consequently, if an RCAS update at prefix `t` satisfies
+`C(S_t) <= kappa C(S_t^R)`, where `S_t^R` is the pure radius-support prefix,
+then its nearest-neighbor worst-reference-support bound is at most
+`L sqrt(kappa C(S_t^R)) + epsilon`.
+
+For an actual deployment domain `D`, suppose the reference support is a
+`delta`-cover in the same representation:
+
+```text
+max_{x in D} min_{p in P} ||phi(x) - phi(p)|| <= delta.
+```
+
+Then the same selected set satisfies
+
+```text
+max_{x in D} ||g_S(x) - h(phi(x))||
+  <= L (delta + sqrt(C(S))) + epsilon.
+```
+
+**Proof.** For any `x`, let `s(x)` be its nearest selected point. By the
+triangle inequality, bounded label error, and Lipschitzness,
+
+```text
+||g_S(x) - h(phi(x))||
+  <= ||y_{s(x)} - h(phi(s(x)))||
+     + ||h(phi(s(x))) - h(phi(x))||
+  <= epsilon + L ||phi(s(x)) - phi(x)||
+  <= epsilon + L sqrt(C(S)).
+```
+
+Taking the maximum over `P` proves the first claim; substituting the RCAS
+prefix constraint proves the second. For the deployment-domain statement,
+choose for each `x in D` a reference point `p(x)` within `delta`. The selected
+point nearest to `x` is no farther than the selected point nearest to `p(x)`,
+and the triangle inequality gives
+
+```text
+min_{s in S} ||phi(x)-phi(s)|| <= delta + sqrt(C(S)).
+```
+
+Applying the same Lipschitz argument proves the final bound. QED.
+
+The finite-support guarantee is conditional on representation smoothness and
+applies to the nearest-neighbor readout. Extending it beyond the reference set
+also requires an explicit `delta`-cover assumption. Gated-ridge and trajectory
+RMSE remain held-out empirical outcomes. Radius support, k-center, and
+Lipschitz covering arguments are established ingredients; the proposed object
+is ENS failure search under the prefix-wise downstream support certificate.
+
+---
+
+## 11. Prefix Extendibility Is Stronger Than One-Step Feasibility
+
+Fix a terminal budget `B` and radius target `gamma`. A queried prefix `S_t` is
+**B-extendible** if there exists a completion `T` from the unqueried candidates,
+with `|T| = B-t`, such that
+
+```text
+C(S_t union T) <= gamma.
+```
+
+The current RCAS rule checks the radius of the next prefix against the pure
+radius prefix of the same size. It does not check whether the resulting prefix
+still has a certificate-completing continuation.
+
+**Proposition 4 (local radius feasibility does not imply extendibility).**
+There is a one-dimensional finite radius problem in which a search-selected
+first query satisfies the RCAS one-step factor, but no completion of the
+remaining budget can attain the terminal pure-radius certificate.
+
+**Proof.** Let the reference support be
+
+```text
+P = {0, 10, 20},
+```
+
+the candidate facilities be `{0, 10, 11, 20}`, the terminal budget be `B=3`,
+and `kappa=1.5`. With squared Euclidean distance, the pure radius order begins
+at `10`, then selects either endpoint, then the other endpoint. Its prefix
+risks are
+
+```text
+C(S_1^R) = 100,
+C(S_2^R) = 100,
+C(S_3^R) = 0.
+```
+
+Suppose search instead chooses candidate `11` first. Its current risk is
+
+```text
+C({11}) = max(121, 1, 81) = 121 <= 1.5 * 100,
+```
+
+so it passes the one-step RCAS factor. However, attaining the terminal target
+zero requires selecting facilities at all three reference points. Only two
+queries remain after selecting `11`, so no size-three superset of `{11}` can
+have zero radius. The accepted first prefix is therefore not B-extendible, and
+the terminal step must violate the factor or invoke a fallback. QED.
+
+**Corollary (prospective feasibility).** If the empty prefix is B-extendible
+and a sequential policy admits only queries whose updated prefixes remain
+B-extendible, then it reaches the terminal certificate. This follows by
+induction from the definition: every admitted prefix retains at least one valid
+completion.
+
+The corollary is a design condition, not a claimed efficient algorithm. Exact
+extendibility can require a combinatorial completion search, and the relevant
+terminal certificate must still name the correction learner, representation,
+reference support, and deployment extension. N45's increasing fallback counts
+are empirical evidence that the weaker one-step condition can enter the failure
+mode isolated by the proposition.
+
+---
+
+## 12. Claim Ladder
 
 The paper should separate:
 
