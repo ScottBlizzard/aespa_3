@@ -2,8 +2,9 @@
 
 ## Purpose
 
-This package is a focused handoff for redesigning the algorithmic contribution
-of the paper:
+This package is a self-contained handoff for a reviewer who has never seen the
+project, its internal experiment IDs, or any previous conversation. It is
+focused on redesigning the algorithmic contribution of the paper:
 
 > Finding Failures Is Not Fixing Them: The Discovery--Correction Conflict in
 > Time-Series Intervention Audits
@@ -21,6 +22,16 @@ boundary, query-time information contract, adaptive-selection problem, and a
 fresh prospective test.
 
 ## Read In This Order
+
+### 0. Zero-context onboarding
+
+```text
+gptpro_algorithm_review/PROJECT_PRIMER.md
+```
+
+Do not treat labels such as `N43`, `reader`, or `reserve` as prior knowledge.
+The primer defines the task, datasets, metrics, theorem scope, algorithm
+timeline, and evidence-isolation boundary before any review begins.
 
 ### 1. Current paper and top-level decision
 

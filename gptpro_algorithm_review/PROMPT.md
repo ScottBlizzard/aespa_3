@@ -2,6 +2,25 @@
 
 请把下面整段作为一次独立任务执行。不要在读完指定材料之前给结论。
 
+## 零上下文假设
+
+你是第一次接触这个项目。你没有看过论文、代码、实验报告、此前的 GPT
+回复或我们之间的任何对话。不要假设你知道 `N43`、`reader`、`reserve`、
+`correction` 等内部词汇的含义，也不要利用本 prompt 之外的历史聊天记忆。
+
+固定入口如下：
+
+```text
+repository: https://github.com/ScottBlizzard/aespa_3
+branch:     codex/algorithm-breakthrough-review
+pull request: https://github.com/ScottBlizzard/aespa_3/pull/1
+primer:     gptpro_algorithm_review/PROJECT_PRIMER.md
+```
+
+第一步必须完整阅读 `PROJECT_PRIMER.md`。它从任务定义开始解释 formal
+objects、数据集、metrics、reader、baseline、N28--N64 时间线和哪些数据已经
+被查看。遇到任何未定义缩写时必须回到原文件核对，不能按名称猜测。
+
 ---
 
 你现在同时扮演四个角色：顶级 ML 算法研究者、学习理论研究者、严格的
@@ -33,6 +52,7 @@ evidence 8.8/10、reproducibility 9.3/10，但 algorithmic contribution 只有
 严格按以下顺序阅读，并在最终回答开头列出实际读过的文件及缺失文件：
 
 ```text
+gptpro_algorithm_review/PROJECT_PRIMER.md
 gptpro_algorithm_review/README.md
 gptpro_algorithm_review/ALGORITHM_FAILURE_MAP.md
 aaai2027/paper.pdf
@@ -68,6 +88,29 @@ analysis/n59b_closest_work_and_claim_boundary_20260713.md
 review/n49_integrated_strict_review_20260712.md
 AAAI_3_CORE_AUDIT_20260713.md
 ```
+
+## Part 0：先证明你理解了项目
+
+在提出任何新算法、评价 novelty 或给 venue ceiling 之前，回答必须先给出
+`Part 0: Project reconstruction`。这一部分必须用你自己的话完成，不能复制
+primer，并包含：
+
+1. 用不超过 12 句话从零解释任务：observational forecasting、edited-context
+   claim、paired intervention query、audit budget 分别是什么；
+2. 写出 `D(S)` 与 `R_g(S)`，解释为什么它们不是同一个 active-learning
+   objective；
+3. 分别说明 FI-Bench、EpiCF、Causal Chambers 在证据链中的角色和不能证明
+   什么；
+4. 准确复述 Proposition 1 与 N62 的 assumptions、结论和非结论；
+5. 用一张表总结 ENS、ICAS、RCAS、CP-ENS、honest affine、DIWS、reuse-price
+   各自试图解决什么、为什么失败；
+6. 列出所有已经 viewed、只能用于 falsification 的结果，以及旧 N54 reserve
+   的状态；
+7. 给出你认为当前算法瓶颈的因果链，而不是简单罗列五个 weakness；
+8. 列出仍然不确定或文件间可能矛盾的事实，并给出对应文件路径。
+
+如果这一部分无法完成，必须停止算法设计并报告缺失材料。后续建议中第一次
+出现任何内部缩写时都要给出全称，不能假设读者看过历史对话。
 
 随后按需检查这些实现及对应测试：
 

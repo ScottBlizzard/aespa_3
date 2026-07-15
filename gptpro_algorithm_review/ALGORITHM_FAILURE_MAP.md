@@ -1,5 +1,9 @@
 # Algorithm Failure Map and Breakthrough Boundary
 
+This document assumes no project history but uses compact internal labels.
+Read `gptpro_algorithm_review/PROJECT_PRIMER.md` first for the task definition,
+dataset roles, metric definitions, glossary, and N28--N64 chronology.
+
 ## Central Research Object
 
 One expensive query reveals a paired intervention outcome. That same query has
