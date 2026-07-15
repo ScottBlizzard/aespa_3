@@ -18,6 +18,7 @@ The papers are organized as both foundations and opponents.
 | `references.bib` | Working BibTeX file for future manuscript drafting. |
 | `pdfs/` | Downloaded open-access PDFs when accessible. |
 | `pdf_manifest_extra.csv` | Download status for PDFs attempted after the first batch. |
+| `n60/` | Closest work for reader-conditioned reuse cost, F-design, adaptive risk, and Pareto collisions. |
 
 ## Current Positioning
 

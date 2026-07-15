@@ -6,6 +6,7 @@
 \usepackage{amsmath,amssymb}
 \usepackage{booktabs}
 \usepackage{array}
+\usepackage{float}
 \urlstyle{rm}
 \def\UrlFont{\rm}
 \frenchspacing
@@ -15,637 +16,621 @@
 \setlength{\@fptop}{0pt}
 \setlength{\@dblfptop}{0pt}
 \makeatother
-\pdfinfo{
-/TemplateVersion (2027.1)
-}
-
+\pdfinfo{/TemplateVersion (2027.1)}
 \setcounter{secnumdepth}{0}
 
-\title{A Forecast Is Not an Intervention: Budgeted Discovery of False Intervention Claims in Time-Series Forecasting Models}
+\title{Finding Failures Is Not Fixing Them:\\
+The Discovery--Correction Conflict in Time-Series Intervention Audits}
 
-\author{
-    Anonymous Submission
-}
-\affiliations{
-    Paper ID withheld for double-blind review.
-}
+\author{Anonymous Submission}
+\affiliations{Paper ID withheld for double-blind review.}
 
 \begin{document}
-
 \maketitle
 
 \begin{abstract}
-Time-series forecasting models, including recent foundation models, are
-commonly evaluated by how well they forecast observational futures, but many
-downstream uses ask whether a model can support intervention claims. We study
-this mismatch through the
-\emph{forecast-intervention gap}: a model may forecast the observed future
-accurately while making wrong claims about the effect or trajectory of a
-do-intervention. We introduce FI-Bench, a paired benchmark that separates
-forecast error, treatment-effect error, counterfactual-trajectory error, graph
-recovery, active exposure, and repair. The paper does not propose a new causal
-estimator; it formulates budgeted intervention-claim discovery: given a limited
-intervention-label budget, find unsupported do-claims made by a forecasting
-interface. Active Causal Stress-Testing (ACST) and BICD-style selectors expose
-false do-claims, while calibrated repair probes convert selected labels into
-lower false-claim rates. Across synthetic mechanism
-families, classical forecasters, Chronos, Moirai, and a pooled multivariate
-Transformer, low forecast error often fails to imply intervention fidelity. The
-pooled Transformer obtains
-forecast error 0.582 but direct intervention error 2.754 and false-claim rate
-0.497; gated repair reduces the false-claim rate to 0 on the same split. We
-also test mechanism holdout, intervention-amplitude shift, dimensional
-augmentation, and an external EpiCF paired counterfactual-scenario case. These
-stress tests expose both strengths and boundaries: intervention labels can
-repair many failures in these stress tests, but calibration is mechanism-,
-amplitude-, objective-, and selector-sensitive; targeted regime-switch labels
-turn the hardest holdout failure in FI-Bench into a recoverable calibration
-boundary. A principled selector suite shows the key active-learning tension:
-probes that are optimal for discovering false claims are not necessarily the
-probes that best repair them.
-The main conclusion is conservative: forecasting evidence, graph evidence, and
-intervention evidence should be reported as distinct claim types.
+Forecasting models are increasingly queried with edited input contexts as if
+those edits described interventions.  When paired intervention outcomes are
+expensive, an auditor must decide which claims to check.  The natural objective
+is to find as many false claims as possible, but the same outcomes are often
+reused to calibrate or correct future claims.  We show that these two uses of an
+audit budget conflict.  A finite linear-ridge construction gives a unique
+discovery-optimal set with arbitrarily worse held-out correction risk than a
+same-budget representative set.  The conflict persists across five forecasters,
+fifty model--pool units, neutral failure-only tie-breaking, and efficient
+nonmyopic active search.  We then test, rather than assume, whether correction-
+support constraints reconcile the objectives.  A locked linear average-
+information constraint passes controlled confirmation but fails without
+retuning on EpiCF.  Replacing it with worst-support radius control still gains
+1.53--28.53 failures over policy-stratified coverage on an outcome-sealed
+interacting-policy shift, with every pointwise hierarchical interval above zero, yet
+violates high-budget pooled and worst-policy risk gates and worsens trajectory
+RMSE at every budget.  Replaying the fixed selections through six correction
+readers yields adverse budgets for five; even certificate-aligned 1-NN reverses
+at the largest budget.  Removing scenario outcomes preserves both patterns
+under official EpiCF covariates; without simulator states, single-policy
+evidence weakens.
+A physical wind-tunnel study independently shows that
+observationally competitive forecasters can disagree in sign and magnitude
+under measured interventions.  Failure discovery, representative evaluation,
+and correction are therefore distinct evidence, even when they consume the
+same labels.
 \end{abstract}
 
 \section{Introduction}
 
-Forecasting has become the default interface for using time-series models in
-scientific, operational, and decision-support settings, especially as
-foundation models make general-purpose forecasting interfaces easier to deploy.
-A model that predicts future observations well is often treated as having
-learned useful temporal structure, and this assumption is appropriate for
-monitoring and planning tasks. Intervention-facing questions require a
-different claim: they ask what would happen if a treatment, control variable,
-policy, or system input were changed. This paper studies when forecasting
-evidence is insufficient for that intervention claim.
+A time-series forecaster can answer what comes next, but an edited-context
+interface is often also used to answer what happens if an input is changed.
+The first question is observational.  The second is interventional, even when
+it is implemented by changing a context and rolling the same model forward.
+Low forecast error supports the first answer, but does not identify the second
+without structural assumptions.  The operational problem is therefore not
+only whether an intervention claim is valid, but how to audit many such claims
+when paired outcomes are costly.
 
-The technical difficulty is that common evaluation pipelines report different
-claim types as if they were interchangeable. Forecasting benchmarks measure
-observational accuracy; temporal causal discovery benchmarks measure graph or
-lag recovery; causal foundation-model work often trains directly for causal
-tasks~\cite{cheng2024causaltime,thumm2026causaltimeprior,
-kougioulis2026largecausalmodels}. These are valuable evidence axes, but none
-of them alone answers whether an edited forecast gives the correct
-counterfactual trajectory or treatment effect. A model can forecast the
-observed future accurately, a graph method can recover plausible lagged edges,
-and both can still leave the do-future unevaluated.
+The obvious audit policy searches for failures.  Given a fixed budget, it
+queries claims with the largest probability of being false, exactly the goal of
+active search~\cite{garnett2012active,jiang2017nonmyopic}.  In deployment,
+however, those outcomes are rarely used only as trophies.  They may train an
+abstention gate, calibrate an effect readout, or guide model repair.  A
+failure-seeking set is deliberately nonrepresentative, whereas a useful
+correction set must support claims beyond the discovered failures.  We call
+this mismatch the \emph{discovery--correction conflict}.
 
-We introduce FI-Bench to make forecast-intervention separability measurable
-without claiming a new causal estimator. The contribution is an audit object:
-given a forecasting interface, FI-Bench asks whether the intervention-style
-claim implied by an edited forecast is true under a paired structural future.
-Each FI-Bench instance contains an observational time series, a paired
-interventional future generated by the same structural mechanism, and a target
-intervention with known effect. The benchmark includes common drivers, proxy
-variables, delayed effects, regime switches, and seasonal confounding. These
-mechanisms are controlled stress tests rather than realism claims: they are
-designed to reveal when forecast accuracy, graph recovery, treatment-effect
-fidelity, and do-trajectory fidelity disagree.
+Neither side of this conflict is new in isolation.  Active testing estimates
+performance efficiently~\cite{kossen2021active}; active learning combines
+uncertainty and coverage~\cite{bae2025uncertainty}; and recent debugging
+systems use discovered slices or generated weaknesses for model
+repair~\cite{chen2025hibug2,liu2025auditdm}.  Causal acquisition also targets
+treatment-effect uncertainty, decision error, and counterfactual
+coverage~\cite{sundin2019decision,jesson2021causalbald,
+wen2025counterfactualcovering}.  The unresolved constraint is narrower: each
+expensive paired intervention outcome must count immediately as a discovered
+false claim and then serve as correction data under the same budget.  Optimizing
+one use silently changes the evidence available to the other.
 
-We then formulate budgeted intervention-claim discovery. Given a limited set of
-intervention labels, the auditor should first choose probes that are likely to
-reveal unsupported do-claims, not merely probes that reduce forecast error or
-recover graph edges. ACST and BICD-style selectors score candidate probes by
-predicted intervention strength, forecast confidence, and coverage in the
-model's representation space. Because labels chosen to expose failures can
-overfit repair probes, we add calibrated repair: a gate estimates whether an
-intervention has a nonzero effect before a lightweight probe predicts the
-effect trajectory.
+We establish that this constraint matters theoretically and empirically.  For
+every audit budget and desired gap, we construct a finite problem whose unique
+discovery optimum has arbitrarily worse correction risk for a standard ridge
+reader than a representative set.  The separation survives random, diverse, and mechanism-stratified
+tie-breaking among false claims.  Across five independently trained
+forecasters and ten audit pools per model, efficient nonmyopic search nearly
+saturates discovery but remains correction-poor; representative and coverage
+labels reverse the ranking.  Thus the phenomenon is not created by a severity
+oracle or a weak fixed posterior score.
 
-The experiments support the audit framing and also expose its boundaries.
-Classical forecasters, Chronos, Moirai, and a pooled multivariate Transformer all show
-forecast-intervention gaps on FI-Bench. The pooled Transformer has forecast
-error 0.582 but direct do-trajectory error 2.754 and false-claim rate 0.497;
-gated repair reduces the same false-claim rate to 0. Mechanism holdout shows a
-clear boundary: repair generalizes on several held-out traps but fails on a
-held-out regime switch before mechanism-specific labels are added. A targeted
-diagnostic shows why: the gate predicts zero for a large unseen effect, but
-20--80 regime-switch labels reduce false claims sharply across two training
-seeds and a shifted data split. Intervention-amplitude shift, dimensional
-augmentation, and an external EpiCF paired counterfactual-scenario case further
-show that repair and active selection need explicit calibration.
+We next subject two intuitive remedies to registered transfer tests.  The first
+maximizes nonmyopic search value subject to an average A-optimal information
+constraint.  After calibration on disjoint controlled pools, it passes fifty
+untouched model--pool units.  Without retuning, however, it fails the all-budget
+false-claim gate on an external EpiCF single-policy study.  We diagnose the
+linear average geometry and replace it with a nonlinear worst-support radius,
+again constraining every search prefix.  This variant passes the reused
+single-policy development folds but fails its outcome-sealed policy-shift
+confirmation on the same five county folds: search gains remain significant at all budgets, while
+correction control does not transfer.  At high budgets, its labels are both
+policy-imbalanced and correction-poorer than representative coverage.
 
-This paper makes four contributions. First, it frames forecast, graph, effect,
-trajectory, exposure, and repair results as separate claim types for
-time-series model audits. Second, it introduces FI-Bench, a paired benchmark
-for measuring forecast-intervention gaps under controlled mechanism traps.
-Third, it formulates budgeted false-claim discovery and shows that discovery
-and repair are distinct active objectives. Fourth, it reports
-stress-test boundaries, including mechanism holdout, amplitude shift,
-dimension-augmented FI-Bench, and EpiCF, to prevent the method from being
-overstated as a general causal certification procedure.
+A real physical system supplies a separate boundary check.  Residual TCNs with
+nearly equal held-out observational error on the Causal Chambers wind tunnel
+produce different signs, magnitudes, and abstention behavior under the same
+measured actuator pulse~\cite{gamella2025chambers}.  The pattern repeats on an
+independent walk holdout.  This evidence does not identify individual
+counterfactuals, but it shows why observational model selection cannot replace
+intervention auditing.
+
+Our contributions are:
+\begin{itemize}
+  \item We formulate false-claim discovery and held-out claim correction as
+  distinct utilities for one intervention-label budget, prove a unique-optimum
+  arbitrary separation for standard ridge, and characterize alignment in a
+  shared-eigenbasis linear class.
+  \item We observe the conflict under neutral oracle ties, strong nonmyopic
+  active search, five forecasters, fifty model--pool units, and single/interacting EpiCF
+  policies on five shared county folds; a same-fold fixed-selection sensitivity
+  spans six readers and binary/continuous metrics.
+  \item We conduct zero-retuning falsification tests of linear average-
+  information and nonlinear worst-support constraints.  Both preserve search
+  gains but fail external all-budget correction control; the interacting-policy
+  failure is accompanied by support mismatch, policy imbalance, and
+  infeasible prefixes.
+  \item We replicate observational-equivalence/intervention-instability on two
+  physical walk holdouts while keeping the claim short of individual
+  counterfactual identification.
+\end{itemize}
 
 \begin{figure*}[t]
 \centering
-\includegraphics[width=0.95\textwidth]{figures/figure1_forecast_intervention_gap.png}
-\caption{Forecast error and intervention fidelity separate on FI-Bench. Each
-point is a held-out trap/model readout. Panel A shows that low observational
-forecast error can coexist with high do-trajectory error; Panel B shows that
-repair changes the false-claim readout rather than merely improving the same
-forecasting score. Do errors are printed at the bar ends.}
+\includegraphics[width=0.94\textwidth]{figures/figure1_forecast_intervention_gap.png}
+\caption{\textbf{Forecast accuracy and intervention fidelity are different
+evidence.}  FI-Bench pairs ordinary observational futures with controlled
+intervention futures.  Forecasting-oriented models can retain moderate
+observational error while producing much larger edited-context trajectory error
+and false effect claims.  Paired intervention labels evaluate those claims;
+they do not retroactively validate the forecasting score.}
 \label{fig:gap}
 \end{figure*}
 
 \section{Related Work}
 
-\paragraph{Time-series foundation models.}
-Time-series foundation models aim to learn reusable temporal representations
-from broad observational data. Chronos, TimesFM, Moirai, and MOMENT
-demonstrate that large-scale pretrained models can provide strong forecasting
-or embedding performance across diverse time-series tasks
-~\cite{ansari2024chronos,das2024timesfm,woo2024moirai,goswami2024moment}.
-These models motivate our audit: if forecasting performance is increasingly
-used as evidence of temporal understanding, then intervention-facing claims
-need their own evaluation axis. Our work does not argue that forecasting
-benchmarks are flawed for forecasting; it argues that they are incomplete for
-do-claims.
+\paragraph{Forecasting and causal sequence models.}
+Time-series foundation models broaden zero-shot and multivariate forecasting
+interfaces~\cite{ansari2024chronos,woo2024moirai}.  Temporal causal discovery
+and causal sequence models instead target graphs, effects, or counterfactual
+trajectories~\cite{cheng2024causaltime,thumm2026causaltimeprior,
+kougioulis2026largecausalmodels}.  We do not propose a causal estimator.  We
+audit intervention-style claims emitted from a forecasting interface and keep
+forecast, graph, effect, and trajectory evidence separate.
 
-\paragraph{Temporal causal discovery.}
-Temporal causal discovery methods estimate lagged relationships from
-observational or interventional time series. PCMCI, DYNOTEARS, TCDF, TECDI, and
-RealTCD represent this line of work, where the central object is usually a
-graph, lag structure, or causal relation score
-~\cite{runge2019pcmci,pamfil2020dynotears,nauta2019tcdf,li2023tecdi,
-li2024realtcd}. This line is also distinct from Granger-causal prediction:
-Granger tests whether past values improve prediction, not whether edited
-forecasts are valid post-intervention futures~\cite{granger1969investigating}.
-FI-Bench evaluates a different target: whether a model's
-intervention effect and counterfactual trajectory are correct. Our PCMCI and
-DYNOTEARS hook makes this distinction explicit. DYNOTEARS is strong at graph
-recovery in our synthetic setting, yet graph recovery is still not the same
-claim as forecasting the do-future.
+\paragraph{Failure discovery, evaluation, and repair.}
+Active search maximizes discoveries under a budget and can reward diverse
+target classes~\cite{garnett2012active,jiang2017nonmyopic,
+nguyen2023multiclass}.  Active testing focuses on unbiased evaluation, while
+ProEval combines proactive failure discovery with performance
+estimation~\cite{kossen2021active,huang2026proeval}.  HiBug2 identifies error
+slices and queries new data for held-out repair; AuditDM generates
+failure-inducing multimodal examples and reuses weakness-aligned synthetic data
+for rectification~\cite{chen2025hibug2,liu2025auditdm}.  We therefore do not
+claim the first active failure search, informative--representative hybrid, or
+audit-to-repair loop.  Our object is the conflict induced when the same costly
+paired intervention outcomes are scored cumulatively as discoveries and reused
+for correction.
 
-\paragraph{Causal and counterfactual sequence models.}
-Causal foundation-model work, including CausalTimePrior and Large Causal
-Models, treats causality as a modeling target rather than an afterthought
-~\cite{thumm2026causaltimeprior,kougioulis2026largecausalmodels}. Counterfactual
-sequence models and causal-impact models estimate treatment effects over time
-under explicit assumptions~\cite{brodersen2015causalimpact,bica2020crn}.
-Difference-in-differences and synthetic-control estimators also target
-intervention effects under design assumptions about controls, trends, or
-donor units~\cite{callaway2021did,abadie2010synthetic}. Our setting is
-different: the object under audit is a forecasting model's edited-context
-claim, and paired stress-test futures let us measure when that claim is false.
-EpiCF-Bench adds an externally sourced, ABM-calibrated benchmark for epidemic
-counterfactual prediction with factual and counterfactual policy
-trajectories~\cite{mu2026epicfbench}. The distinction is that our paper audits
-forecasting-oriented models and representations under intervention stress
-tests. FI-Bench is organized around forecast-intervention separability, false
-do-claim exposure, and calibrated repair rather than around training a
-universal causal prior.
+\paragraph{Repair-aware acquisition and experimental design.}
+Treatment-effect acquisition already targets Type-S decisions,
+counterfactual uncertainty, overlap, and factual/counterfactual covering
+radii~\cite{sundin2019decision,jesson2021causalbald,
+wen2025counterfactualcovering}.  Expected-model-change acquisition and
+importance weighting are established for active label correction
+\cite{kremer2018robust}.  A-optimal design minimizes trace covariance for
+active linear regression~\cite{fontaine2021aoptimal}, while constraint active
+search covers configurations satisfying multiple thresholds
+\cite{malkomes2021constraint}.  We use information and radius coverage as
+established support hypotheses, not as standalone novelty.  Our experiments
+ask whether either can constrain cumulative failure search strongly enough to
+protect a learner trained on the queried outcomes.
 
-\paragraph{Active causal discovery.}
-Active causal discovery studies how interventions should be selected to recover
-causal structure efficiently~\cite{zhang2022optimalintervention,tigas2022wherehow,
-zhang2023mfacd}. ACST uses the active-intervention idea for a different audit
-objective: exposing false intervention claims made by a forecasting model. This
-changes the acquisition target. We do not seek the fastest full graph recovery;
-we seek interventions that reveal where a model's forecasting evidence would
-support an incorrect do-claim.
+\section{Problem Setup}
 
-\section{Method}
+\subsection{Edited-Context Claims}
 
-\subsection{Overview}
-
-We evaluate whether a time-series model that forecasts an observational future
-can also support claims about an intervention. Given a context window, an
-intervention target, and a future horizon, the audit compares three outputs:
-the model's observational forecast, its forecast under an edited intervention
-context, and the ground-truth do-future generated by the underlying structural
-mechanism. This setting is not a claim that edited-context rollout is a valid
-causal inference procedure; it is a controlled stress test for whether a
-model's forecasts imply false intervention claims.
-
-The proposed audit has three modules: FI-Bench, budgeted false-claim
-discovery, and calibrated gated repair. FI-Bench creates paired
-observational/interventional futures so that forecast and intervention errors
-can be measured separately. Budgeted discovery selects a small set of probes
-where the model appears likely to make a false do-claim. Calibrated gated
-repair uses the selected intervention labels to first decide whether an
-intervention has a nonzero effect and then estimate the counterfactual effect
-trajectory.
-
-\paragraph{Formal scaffold.}
-Let $C_t=X_{1:t}$ be the context, $Y_{t+1:t+H}$ the observed future, and
-$Y^{do(a)}_{t+1:t+H}$ the future under intervention $do(A_t=a)$. An
-observational forecaster estimates a conditional future
-$f(C_t)\approx\mathbb{E}[Y_{t+1:t+H}\mid C_t]$. An edited-context intervention
-claim instead evaluates $f(C_t^{A\leftarrow a})$ against
-$Y^{do(a)}_{t+1:t+H}$, where only the context variable is edited. The target of
-FI-Bench is not the observational risk of $f$ but the validity of this edited
-claim.
-
-\paragraph{Non-identification claim.}
-Low observational forecast risk does not identify the do-future without
-structural assumptions. In particular, two temporal SCMs can induce the same
-observational law over $C_t,Y_{t+1:t+H}$, and therefore admit the same optimal
-forecaster, while assigning different futures to $Y^{do(a)}_{t+1:t+H}$. For
-example, a proxy variable and a direct cause can have the same observational
-conditional for $Y$ but differ when the proxy is intervened on. Thus forecast
-accuracy alone cannot decide whether $f(C_t^{A\leftarrow a})$ is a valid
-intervention response. FI-Bench instantiates such pairs as measurable stress
-tests rather than assuming they are identifiable from observations.
-
-\subsection{Metrics and Evidence Axes}
-
-Let $Y_{1:H}$ be the observed future of the outcome variable and
-$Y^{do}_{1:H}$ be the matched do-future. A model produces an observational
-forecast $\hat{Y}_{1:H}$ and an edited-context interventional forecast
-$\hat{Y}^{do}_{1:H}$. We report
-\begin{align}
-E_{\mathrm{forecast}} &= \mathrm{RMSE}(\hat{Y}_{1:H},Y_{1:H}),\\
-E_{\mathrm{do}} &= \mathrm{RMSE}(\hat{Y}^{do}_{1:H},Y^{do}_{1:H}).
-\end{align}
-The true and predicted mean effects are
-\begin{align}
-\tau &= \frac{1}{H}\sum_{h=1}^H (Y^{do}_h-Y_h),\\
-\hat{\tau} &= \frac{1}{H}\sum_{h=1}^H (\hat{Y}^{do}_h-\hat{Y}_h),
-\end{align}
-and the treatment-effect error is $|\hat{\tau}-\tau|$. A false intervention
-claim occurs when the predicted effect is nonzero while the true effect is
-zero, has the wrong sign, or deviates too far from a true nonzero effect. The
-forecast-intervention gap is reported as both $E_{\mathrm{do}} -
-E_{\mathrm{forecast}}$ and $E_{\mathrm{do}}/(E_{\mathrm{forecast}}+\epsilon)$.
-
-This metric design prevents the paper from collapsing distinct failures into
-one number. Common-driver and proxy traps can produce false treatment-effect
-claims without large trajectory gaps, whereas regime-switch traps can produce
-large do-trajectory errors even when graph recovery is easy. Reporting these
-axes separately is therefore part of the method, not only an evaluation detail:
-forecasting, do-trajectory fidelity, treatment effects, false do-claims, graph
-recovery, exposure, and repair are never treated as interchangeable evidence.
-
-\subsection{FI-Bench}
-
-FI-Bench generates paired observational and interventional futures from known
-temporal structural mechanisms. Each instance contains a multivariate observed
-series, an intervention target, an outcome variable, an edited context, the
-observed future, and the matched do-future. The current benchmark includes five
-mechanism families: common driver, proxy variable, delayed effect, regime
-switch, and seasonal confounding. These families are selected to separate
-different failure modes rather than to claim that synthetic data is realistic
-in a generic sense.
-
-Each trap is designed to test a specific reviewer-facing question.
-Common-driver and proxy-variable traps test whether a model mistakes predictive
-association for intervention effect. Delayed-effect traps test whether the
-model captures long-lag causal timing rather than only short-horizon
-correlation. Regime-switch traps test whether an intervention can move the
-system into a mechanism not observed in the pre-intervention context.
-Seasonal-confounding traps test whether periodic co-movement is mistaken for a
-do-effect. Together, these traps make it possible to locate which evidence
-axis fails.
-
-\subsection{Edited-Context Rollout}
-
-Edited-context rollout provides a common interface for forecasting models that
-were not trained as causal models. For an observational forecast, the model
-receives the original context and predicts the future horizon. For an
-interventional forecast, the final context value of the intervention target is
-replaced by the intervention value, and the same model is rolled forward. The
-resulting forecast is compared against the true do-future from FI-Bench.
-We also vary the edit strength and test a persistent target override, so the
-audit is not tied to a single hard final-value edit.
-
-This protocol is intentionally conservative in wording. If a forecasting model
-fails under edited-context rollout, the result exposes a false intervention
-claim that could arise from treating forecasts as causal evidence. If it
-succeeds, the result is still not a proof of causal validity in real
-deployments. The protocol is an audit interface, not a causal identification
-theorem.
-
-\subsection{Budgeted False-Claim Discovery}
-
-Budgeted false-claim discovery asks which interventions should be labeled first
-when the goal is to find unsupported do-claims:
+Let $C=X_{1:t}$ be a multivariate context and $Y_{1:H}$ its future.  A
+forecaster $M$ returns $\hat Y=M(C)$.  An edited-context interface inserts
+action $a$ into $C$ and returns $\hat Y^a=M(C^a)$, optionally overriding the
+controlled variable during rollout.  For outcome coordinate $o$, it implies
+the mean effect
 \begin{equation}
-S_B^*=\arg\max_{S:|S|\le B}\sum_{i\in S}
-\mathbb{1}\{\mathrm{FalseDo}(M,i)=1\}.
+ \hat\tau_i=H^{-1}\sum_{h=1}^{H}
+ (\hat Y^a_{ih,o}-\hat Y_{ih,o}).
 \end{equation}
-The indicator is only observed after querying the paired intervention future,
-so ACST and BICD use computable surrogates. For each candidate, the audit
-computes observational forecast error and predicted treatment effect under
-edited-context rollout. The default ACST score is
+A paired audit reveals intervention future $Y^{do(a)}_{1:H}$ and effect
+$\tau_i$.  A claim is false at the fixed threshold $\theta=0.20$ (in
+training-normalized outcome units) when it is an unsupported large-effect
+claim, has the wrong sign, or has material magnitude error
+$|\hat\tau_i-\tau_i|>\max(\theta,0.75|\tau_i|)$ for a material true effect.
+The last case includes missed effects.  We separately report observational
+RMSE, intervention-trajectory RMSE, effect error
+$|\hat\tau_i-\tau_i|$, claim rate, and false-claim rate.
+
+\subsection{Two Utilities for One Audit Set}
+
+Let $\mathcal A$ be an audit pool and $f_i\in\{0,1\}$ indicate whether claim
+$i$ is false after its outcome is observed.  A queried set $S$, $|S|=B$, has
+discovery utility
 \begin{equation}
-s_{\mathrm{ACST}}(i)=\frac{|\hat{\tau}_i|}
-{E_{\mathrm{forecast}}(i)+0.05},
+ D(S)=\sum_{i\in S}f_i.
 \end{equation}
-where the small constant prevents near-zero forecast error from dominating the
-ranking. BICD variants use the same objective but replace the raw ratio with
-normalized combinations of predicted-effect strength, forecast confidence, and
-representation shift; diverse and adaptive variants add coverage or update a
-false-claim classifier after labels are revealed. The selected probes are then
-checked against FI-Bench's SCM-generated do-futures.
+After fitting correction rule $g_S$ on the same outcomes, its deployment risk
+is
+\begin{equation}
+ R(S)=\mathbb E_{i\sim P}
+ [\ell(g_S(i),Y^{do(a_i)}_i)].
+\end{equation}
+Discovery prefers large $D$; correction prefers small $R$.  Survey estimation
+is a third utility and requires its own active-testing estimator; it is not
+inferred from either quantity here.
 
-The objective is stress testing rather than generic graph discovery. A
-graph-discovery method asks which temporal edges are present; ACST asks which
-intervention claims made by a forecasting model should be audited first. This
-difference matters because the fastest way to expose a false do-claim is not
-necessarily the fastest way to recover a full temporal graph.
+\paragraph{Proposition 1 (linear-reader separation).}
+For every $B\geq1$, $G>0$, and fixed ridge parameter $\lambda\geq0$, a finite
+audit problem exists in which the unique discovery optimum has squared
+correction risk at least $G$ above a same-budget representative set.  Let all
+$2B$ audited claims predict effect $M>\max(\sqrt G,\theta)$.  False probes
+$f_1,\ldots,f_B$ have true target and correction feature zero; valid probes
+$r_j$ have target $M$ and feature $e_j\in\mathbb R^B$.  Only the $f_j$ are
+false, so their set $S_F$ is the unique discovery optimum.  Fit
+$a+x^\top\beta$ by squared loss plus $\lambda\|\beta\|_2^2$, with the standard
+unpenalized intercept and minimum-norm convention at $\lambda=0$.  On $S_F$,
+$(a,\beta)=(0,0)$ and deployment risk over uniform $(e_j,M)$ is $M^2$; on the
+representative set $S_R=\{r_j\}_{j=1}^B$, $(a,\beta)=(M,0)$ has zero loss and
+penalty, hence zero risk.  Thus $R(S_F)-R(S_R)=M^2>G$.  This is a worst-case
+standard-reader construction, not an impossibility theorem.
 
-\subsection{Calibrated Gated Repair}
+\paragraph{Reader-aware alignment.}
+In a well-specified shared-eigenbasis no-intercept class, exact ridge risk
+decomposes by deployment-target direction.  Information dominance in every
+relevant direction suffices for alignment; omitting one yields a positive gap.
+The exact reader-specific identity appears in Discussion.
 
-Calibrated gated repair uses selected intervention labels in two stages. The
-first stage is an effect gate that estimates whether the intervention has a
-nonzero mean effect, using the label
-$\mathbb{1}\{|\frac{1}{H}\sum_h(Y^{do}_h-Y_h)|\geq0.20\}$. The implemented gate
-is a standard-scaled, class-balanced logistic regression on the same frozen
-features used by the repair probe: observational and edited-context
-representations, their difference, the direct edited-rollout effect trajectory,
-and intervention metadata. The second stage is a lightweight ridge probe that
-predicts the horizon-wise effect trajectory from these features. The final
-repaired do-trajectory scales the predicted effect by the gate probability,
-which suppresses spurious effects on zero-effect traps while preserving
-nonzero effects when the gate is confident.
+\subsection{Correction Readout}
 
-The gate is necessary because ungated probes can overfit active labels. In the
-representation-probe ablation, a naive ridge probe repairs regime-switch
-failures but creates false effects on common-driver, proxy, and seasonal traps.
-The gate directly targets this failure mode by requiring evidence for a
-nonzero effect before a trajectory correction is trusted.
+We freeze the forecaster and concatenate observational and edited
+representations, their difference, the direct effect trajectory, and query-time
+action metadata.  A class-balanced logistic gate predicts threshold exceedance;
+its probability scales a ridge trajectory head.  This registered readout
+measures audit-set information, not full repair.  Fixed selected keys are later
+replayed through ungated ridge, radius-space 1-NN, standardized 5-NN,
+ExtraTrees, and gated ExtraTrees without changing acquisition.  Forecaster
+training, posterior development, pools, and correction tests are disjoint.
+
+\section{Search and Support Hypotheses}
+
+\paragraph{Search and representative endpoints.}
+Pure search uses a failure posterior fitted only on development labels.
+Representative endpoints use random, mechanism-stratified, k-center, or
+policy-stratified k-center sampling.  We implement efficient nonmyopic search
+(ENS)~\cite{jiang2017nonmyopic}.  At each query, ENS adds immediate failure
+probability to the expected sum of the largest remaining-horizon probabilities
+after conditioning a 25-NN Beta-smoothed posterior on either possible label.
+It reveals the selected label, updates, and replans over the full pool.  Each
+declared budget receives its own horizon-aware trajectory.
+
+\paragraph{Average-information constraint.}
+Let $\phi_i$ be a fixed correction-design feature and
+$\Sigma_P=\mathbb E_{i\sim P}[\phi_i\phi_i^\top]$.  For queried prefix $S$,
+define the A-optimal risk
+\begin{equation}
+ A(S)=\operatorname{tr}\!\left[\Sigma_P
+ \left(\lambda I+\sum_{i\in S}\phi_i\phi_i^\top\right)^{-1}\right].
+ \label{eq:aopt}
+\end{equation}
+The information-constrained policy admits candidate $i$ at step $t$ only if
+\begin{equation}
+ A(S_{t-1}\cup\{i\})\leq\kappa A(S_t^A),
+ \label{eq:icas}
+\end{equation}
+where $S_t^A$ is the pure A-optimal prefix, then selects the largest ENS score.
+Under a Bayesian linear readout, $A(S)$ is deployment-integrated posterior
+variance.  This is not a realized-risk guarantee for the gated readout.
+
+\paragraph{Worst-support radius constraint.}
+To remove linear average geometry after its external failure, define, in the
+same development-fitted PCA-plus-descriptor representation,
+\begin{equation}
+ C(S)=\max_{x\in P_{\rm ref}}\min_{s\in S}
+ \|\phi(x)-\phi(s)\|_2^2.
+ \label{eq:radius}
+\end{equation}
+Here $P_{\rm ref}$ is the fixed development reference set, and only its
+declared benchmark-visible representation enters $C$.
+Radius-constrained active search admits candidates satisfying
+$C(S_{t-1}\cup\{i\})\leq\kappa C(S_t^R)$, where $S_t^R$ is the pure radius
+prefix.  It otherwise logs a fallback to the minimum-radius candidate.  For an
+$L$-Lipschitz nearest-neighbor target with queried-label error $\epsilon$,
+$\max_{x\in P_{\rm ref}}\|g_S(x)-h(x)\|\leq L\sqrt{C(S)}+\epsilon$.
+If $P_{\rm ref}$ is a $\delta$-cover of a deployment domain, the bound becomes
+$L(\delta+\sqrt{C(S)})+\epsilon$.  The assumptions, reference support, and
+nearest-neighbor learner are explicit; gated-ridge risk remains an empirical
+test.
+
+Both policies use 12 development-fitted principal components, eight declared
+query-time descriptors, full-candidate ENS, and no unqueried outcome fantasies.  The
+factor $\kappa=1.50$ is selected only on disjoint controlled calibration pools.
+After each failed transfer, we do not retune the factor or representation on
+external folds.
 
 \section{Experiments}
 
-\subsection{Experimental Setup and Reading Order}
+\subsection{Design}
 
-All FI-Bench experiments use paired observational and interventional futures.
-Models are trained or fit on observational histories and are evaluated on
-held-out futures. We report observational forecast error, do-trajectory error,
-treatment-effect error, and false intervention claim rate. The strongest
-neural audit baseline in the main synthetic experiments is a pooled
-multivariate Transformer trained on observational next-step prediction; its
-forecast error is comparable to Ridge VAR rather than uniformly lower. Chronos
-small and Moirai R-small are evaluated as external pretrained TSFM sanity
-checks~\cite{ansari2024chronos,woo2024moirai}. EpiCF experiments use its single-policy
-factual and counterfactual trajectories as an external paired
-counterfactual-scenario case~\cite{mu2026epicfbench}.
-The budgeted discovery curves use the multivariate TCN representation-probe
-configuration used to develop the gate, while Table~\ref{tab:core-results}
-reports the separate pooled Transformer readout.
-The experiments answer five questions in order: whether the gap exists, whether
-it survives model/interface changes, whether active stress testing exposes it,
-whether limited labels repair it, and where the repair boundary lies.
+\paragraph{Controlled mechanisms.}
+FI-Bench contains common-driver, proxy, delayed-effect, regime-switch, and
+seasonal-confounding mechanisms with paired observational and intervention
+futures.  We evaluate linear and neural forecasters, a pooled Transformer,
+Chronos-small, and multivariate Moirai.  The active-audit study uses five model
+initializations and ten independent 200-candidate pools per model.  Hierarchical
+bootstrap first resamples models, then pools within model.
 
-\subsection{RQ1: Does Forecast Accuracy Imply Intervention Fidelity?}
+\paragraph{External policy scenarios.}
+EpiCF provides calibrated agent-based factual/counterfactual trajectories for
+U.S. counties~\cite{mu2026epicfbench}.  We audit the official pointwise
+complemented treatment sequence, not an untrained scenario indicator.  The
+paired-scenario interface supplies benchmark-visible scenario prefixes; a
+frozen sensitivity replaces scenario outcomes by factual history, and a
+stricter branch also removes simulator states.
+The
+single-policy study has 216 pool candidates; the untouched multi-policy study
+has 648 candidates across school--occupation combinations CF--F
+(counterfactual--factual), F--CF, and CF--CF, each compared with the fully
+factual trajectory.  Five disjoint outer test folds are the inferential units,
+with three model seeds nested inside each fold.  We report pooled
+and worst-policy risks.  Budgets are approximately 2.5, 5, 10, and 20\% of each
+pool, matching the controlled study.
 
-Figure~\ref{fig:gap} shows the basic failure mode: low observational forecast
-error can coexist with large do-trajectory and treatment-effect error. The main
-pooled Transformer readout has forecast error 0.582, close to Ridge VAR, but
-direct edited-context rollout has do-error 2.754 and false-claim rate 0.497.
-An independent training seed repeats the pattern: forecast error 0.576, direct
-false-claim rate 0.743, and gated false-claim rate 0.000. The strongest
-single trap is regime switch: Ridge VAR, the pooled Transformer, Chronos, and
-Moirai all reach false-claim rate 1.000 there despite ordinary observational
-forecast errors. Thus the gap is not an artifact of one model family or one
-averaged metric.
+\paragraph{Physical interventions.}
+We use public Causal Chambers actuator walks and intake-impulse runs.  Seven
+complete walks train a residual TCN and one complete walk is held out; a second
+walk and fresh seeds replicate the protocol.  Each of five chamber
+configurations supplies repeated steady-state, pulse, and recovery
+measurements.  The response is relative to the pre-pulse steady-state mean,
+not an individual no-pulse counterfactual.
+
+\subsection{RQ1: Do Forecast and Intervention Evidence Separate?}
+
+They do under controlled and physical interventions.  In Fig.~\ref{fig:gap},
+the pooled Transformer has observational forecast error 0.582 but edited-
+context trajectory error 2.754 and false-claim rate 0.497.  Chronos-small and
+multivariate Moirai each retain a regime-switch false-claim rate of 1.0.  These
+checks show that the gap is not tied to one linear forecaster; they do not imply
+that all foundation models fail every intervention task.
+
+\subsection{RQ2: Do Discovery-Optimal Labels Support Correction?}
+
+No.  In a disjoint 400-candidate pool with 164 false claims, failure-only sets
+using severity, random, diverse, and mechanism-stratified tie-breaking all
+attain maximal discovery at budgets 20 and 40.  Coverage-aware failure-only
+sets nevertheless leave held-out false-claim rates of 0.269--0.383, compared
+with 0.002--0.017 for representative sets.  Severity raises the rate to 0.800
+but does not create the separation.
+
+The result replicates hierarchically.  Across five forecasters and fifty nested
+model--pool units, ENS nearly saturates discovery but remains correction-poor.  At budget 20 it
+finds 5.38 more failures than k-center while increasing held-out false-claim
+risk by 0.330.  Pure A-optimal support sharply reduces binary risk at a large
+discovery cost; k-center lies between.  Thus a standard budget-aware active-
+search baseline improves search efficiency without making its labels good
+correction data.
+
+\subsection{RQ3: Does Support Control Transfer?}
+
+Search gains transfer; correction control does not (Fig.~\ref{fig:transfer}).
+The linear average-information policy first passes controlled calibration and
+confirmation.  Against k-center on fifty untouched units, it gains
+1.32/2.08/3.16/5.00 discoveries at budgets 5/10/20/40, with every interval
+above zero and all four binary-risk differences below the registered $+0.02$
+limit.  Its continuous error is already qualified: only budget 10 improves
+trajectory error, and budget 40 worsens it.
+
+Without retuning on EpiCF single-policy folds, discovery gains increase to
+1.67/2.93/5.00/8.40 and every pointwise interval remains above zero.  Binary correction
+excess is $+0.121/+0.094/-0.016/+0.056$, so only one budget passes.  Pure
+A-optimal support is also correction-poorer than k-center at three budgets,
+implicating the support geometry rather than only the search allocation.
+Failure-mass uncertainty herding discovers more than the constrained policy at
+budgets 20/40, while correcting worse at 10/20; neither dominates both
+utilities.  This closest adapted uncertainty--coverage baseline therefore does
+not eliminate the measured frontier or support a distinct ICAS algorithm claim.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/figure_cross_domain_audit_failure.pdf}
+\caption{\textbf{Failure-search gains persist, but correction control fails to
+transfer.}  (a) Discovery gain over the registered representative baseline,
+normalized by query budget, remains positive across controlled FI-Bench,
+EpiCF single-policy, and untouched EpiCF multi-policy studies.  (b) The
+corresponding false-claim excess passes the $+0.02$ limit in the controlled
+study but not under zero-retuning external transfer; the interacting-policy
+study reports both pooled and worst-policy risk.  (c) The fixed multi-policy
+selections are replayed through six readers; cells show RCAS-minus-baseline
+trajectory RMSE and outlines mark pointwise 95\% intervals excluding zero.  (d) RCAS
+drifts toward failure-rich CF-F claims and logs infeasible-prefix fallbacks.
+Error bars in (a--b) are pointwise 95\% hierarchical bootstrap intervals over
+models/pools or county folds with model seeds nested within folds.}
+\label{fig:transfer}
+\end{figure*}
+
+\subsection{RQ4: Does Worst-Support Radius Fix the Transfer?}
+
+No.  The radius policy passes the reused single-policy development gate, then
+is evaluated once on untouched interacting policies.  Relative to policy-
+stratified k-center, it gains 1.53, 5.00, 13.80, and 28.53 failures; all four
+intervals exclude zero.  Pooled false-claim excess is
+$+0.014/+0.011/+0.032/+0.034$, and worst-policy excess is
+$+0.064/+0.015/+0.039/+0.051$.  Only the two lowest budgets pass the pooled
+gate, one passes the worst-policy gate, and none improves trajectory RMSE.  At
+budget 120, failure-mass herding finds 4.87 more failures while also reducing
+both pooled binary risk and trajectory error on mean outcomes, so it
+Pareto-dominates the radius policy in that budget cell by point estimate.
+
+\begin{table}[t]
+\centering
+\scriptsize
+\caption{Registered support-constraint tests.  Risk pass counts use the
+predeclared $+0.02$ false-claim limit; trajectory counts require nonpositive
+RMSE difference.  All differences are against the named coverage baseline.}
+\label{tab:transfer}
+\resizebox{\columnwidth}{!}{
+\begin{tabular}{llrrrl}
+\toprule
+Study & Constraint & Disc. gains (low $\rightarrow$ high $B$) & Pool risk & Worst risk & Decision \\
+\midrule
+FI-Bench & linear avg. & 1.32/2.08/3.16/5.00 & 4/4 & -- & pass scoped \\
+EpiCF single & linear avg. & 1.67/2.93/5.00/8.40 & 1/4 & -- & fail \\
+EpiCF multi & worst radius & 1.53/5.00/13.80/28.53 & 2/4 & 1/4 & fail \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.98\textwidth]{figures/figure_n31_physical_intervention_instability.pdf}
+\caption{\textbf{Observationally competitive forecasters disagree under a
+measured physical intervention.}  (a) Three residual TCN seeds have nearly
+identical held-out walk error and beat persistence.  (b) Hierarchical 95\%
+intervals compare edited-context predictions with the measured wind-tunnel
+pulse response ($n=5$ configurations, 200 replicates each).  (c) False-claim
+rate with claim rate in parentheses; zero can indicate a validated claim or
+abstention.  Responses use a pre-pulse steady-state reference, not an individual
+counterfactual.}
+\label{fig:physical}
+\end{figure*}
 
 \begin{table*}[t]
 \centering
-\small
-\caption{Core readouts and the hardest FI-Bench trap. Lower average forecast
-error does not imply lower do-error or lower false-claim rate. Regime columns
-refer to the FI-Bench regime-switch trap; dashes mark EpiCF where that trap is
-not defined.}
-\label{tab:core-results}
-\resizebox{0.96\textwidth}{!}{
-\begin{tabular}{llrrrrrr}
+\footnotesize
+\caption{\textbf{Falsification ledger.}  Separated tests eliminate narrower
+explanations; failed remedies delimit the claim.}
+\label{tab:ledger}
+{\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{tabular}{>{\raggedright\arraybackslash}p{0.18\textwidth}>{\raggedright\arraybackslash}p{0.42\textwidth}>{\raggedright\arraybackslash}p{0.33\textwidth}}
 \toprule
-Setting & Model & F & Do & Eff. & False & Reg. Do & Reg. False \\
+Hypothesis & Evidence gate & What the result rules out \\
 \midrule
-FI-Bench & Ridge VAR & 0.577 & 2.411 & 2.016 & 0.613 & 9.382 & \textbf{1.000} \\
-FI-Bench & Pooled direct & 0.582 & 2.754 & 2.029 & 0.497 & 9.497 & \textbf{1.000} \\
-FI-Bench & Pooled gated & 0.582 & 0.774 & 0.305 & 0.000 & 1.721 & 0.000 \\
-Chronos & Small & 0.616 & 2.439 & 1.990 & 0.225 & 9.844 & \textbf{1.000} \\
-Moirai & R-small multi. & 0.873 & 2.683 & 1.986 & 0.200 & 9.826 & \textbf{1.000} \\
-EpiCF & Pooled direct & 0.443 & 0.831 & 0.734 & 0.308 & -- & -- \\
-EpiCF & Pooled ridge & 0.443 & 0.503 & 0.255 & 0.125 & -- & -- \\
+Severity drives the conflict & Random/diverse/mechanism-stratified failure-only ties: 0.269--0.383 held-out risk versus 0.002--0.017 for representative labels & One pathological ordering creates the gap \\
+A fixed ratio works & All 25/50/75\% allocations fail all-budget calibration; clipped and unweighted fits are indistinguishable & Static mixing or propensity correction resolves adaptive bias \\
+Repair fantasy works & Mean- and worst-risk outcome fantasies fail fresh B10/20 gates, including repair-greedy endpoints & One-step predicted effects proxy correction \\
+Linear support transfers & Locked average information passes 50 controlled units but fails EpiCF at three budgets; pure A-optimal also fails & Linear variance is a portable certificate \\
+Uncertainty/coverage subsumes & Failure-mass herding wins discovery in some cells; the constraint wins correction in others & Informative--representative interpolation removes the frontier \\
+Radius fixes transfer & Five of six readers are adverse; aligned 1-NN helps at low budgets but reverses at B120 & A gated-ridge artifact or portable radius certificate \\
 \bottomrule
 \end{tabular}}
 \end{table*}
 
-\subsection{RQ2: Can Budgeted Discovery Find False Claims?}
+The failure is accompanied by three benchmark-visible diagnostics.  First, pure radius
+support itself is correction-poorer for the primary reader at high budgets: it has pooled gated
+false-claim rates 0.257/0.224, compared with 0.202/0.187 for k-center.  Second,
+search induces policy imbalance.  The radius-constrained sets allocate
+42.7--45.5\% of queries to CF-F rather than one third; 88.9--94.8\% of those
+selected CF-F claims are failures.  Accumulated search choices also make the
+prefix constraint infeasible, producing 5/18/23/25 fallback queries across 15
+units at increasing budgets.  Together, the represented support and one-step
+feasibility do not control the held-out primary correction objective.
 
-Budgeted discovery is first evaluated as an exposure method. At budgets 5--40,
-ACST-product and BICD select false intervention claims at rates
-1.000/1.000/1.000/1.000, while random probing is 0.520/0.460/0.420/0.325.
-BICD-diverse stays near the oracle exposure upper bound
-(1.000/1.000/1.000/0.975), and BICD-adaptive remains high
-(0.800/0.900/0.950/0.900). Figure~\ref{fig:exposure-repair}A shows the
-intended use: these selectors give an auditor a sharper first place to look
-when forecasting evidence appears to support intervention claims. The same
-experiment also exposes a tension. Figure~\ref{fig:exposure-repair}B shows
-that oracle-false and aggressive exposure selectors can be poor repair label
-sets, while diverse/adaptive BICD reaches low held-out false-claim rates by
-budget 40. Exposure and repair are therefore distinct active objectives.
+The gap is not confined to gated ridge.  In a post-confirmation, predeclared
+fixed-selection sensitivity, five of six readers meet the cross-readout conflict rule.
+ExtraTrees and gated ExtraTrees have pointwise RMSE intervals above zero at budgets
+30/60/120, and standardized 5-NN at 60/120.  Radius-aligned 1-NN has negative
+mean gaps at low budgets but reverses at budget 120: RMSE excess is $+0.061$
+$[0.016,0.110]$ and worst-policy false-claim excess is $+0.060$
+$[0.023,0.094]$.  Matching certificate and reader helps locally, but does not
+provide all-budget transfer.
 
-\subsection{RQ3: Can Limited Intervention Labels Repair Claims?}
+All five leave-one-fold-out analyses retain discovery and support-failure
+directions; a 24-cell max-deviation sensitivity preserves discovery at budgets
+30/60/120 for all readers, but not simultaneous risk or RMSE significance.
 
-Ungated effect probes can overfit active labels, especially on zero-effect
-confounding traps. The calibrated gate targets this problem by first deciding
-whether the intervention has a nonzero effect. In the main pooled Transformer
-split, gated repair reduces false claims from 0.497 to 0.000 and do-trajectory
-error from 2.754 to 0.774. Across a nine-configuration horizon/noise sweep,
-active and random repair variants keep false claims low, with delayed-effect
-as the main residual instability.
-A separate gate/threshold diagnostic addresses the apparently perfect
-false-claim row. At false-claim thresholds 0.10/0.20/0.50, direct rollout
-remains high at 0.923/0.813/0.643 and an ungated ridge probe remains at
-0.690/0.543/0.340, while the gated probe is 0.200/0.000/0.000. The residual at
-threshold 0.10 comes from small delayed effects below the default nonzero-effect
-label; it is a sensitivity boundary, not a hidden success, and the synthetic
-gate should not be read as a general guarantee.
+A frozen feature audit replaces scenario outcomes by factual history.  Both
+frozen patterns persist with official EpiCF covariates, although single-policy
+B40 exceeds the $+0.02$ risk gate by only 0.0022.  Without simulator states,
+the interacting-policy pattern persists, but only the B40 single-policy
+interval excludes zero despite four positive means; robustness is official-,
+not deployment-interface.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/figure2_active_exposure.png}
-\caption{False-claim discovery and repair require different intervention
-probes. (A) Exposure-oriented selectors can approach the oracle false-claim
-upper bound and select unsupported do-claims far above random probing. (B) The
-same labels are not automatically good repair labels: oracle exposure and
-aggressive exposure selectors can leave high held-out false-claim rates, while
-diverse/adaptive BICD reaches the low-false repair band by budget 40.}
-\label{fig:exposure-repair}
-\end{figure*}
+\subsection{RQ5: Does the Audit Premise Hold Physically?}
 
-\begin{table}[!htbp]
-\centering
-\small
-\caption{Gated repair robustness over nine horizon/noise settings. The table
-reports low false-claim rows together with do-error, so false-claim rates are
-interpreted alongside trajectory error.}
-\label{tab:gated-sweep}
-\begin{tabular}{lrrr}
-\toprule
-Strategy/Budget & Mean false & Max false & Mean do \\
-\midrule
-Random / 80 & 0.036 & 0.110 & 0.984 \\
-ACST-diverse / 80 & 0.037 & 0.125 & 0.958 \\
-ACST-contrast / 160 & 0.023 & 0.070 & 0.952 \\
-\bottomrule
-\end{tabular}
-\end{table}
+The physical study supports the premise, not the active-policy ranking
+(Fig.~\ref{fig:physical}).  Three initializations beat persistence on the first
+held-out observational walk with MSE 0.01547--0.01569 versus 0.02856.  For a
+measured intake-RPM effect of $+1.354$, their mean edited-context effects are
+$-0.849$, 0.077, and 0.222.  At threshold 0.2, their (claim rate, false rate)
+pairs are $(1.000,1.000)$, $(0.503,0.091)$, and $(0.795,0.000)$.
 
-\subsection{RQ4: Where Does Repair Fail?}
+The pattern repeats on a second held-out walk and fresh initializations.  Two
+seeds remain observationally competitive (MSE 0.01063 and 0.01274 versus
+persistence 0.01323), yet predict current effects 1.35 standardized units
+apart.  All three mean RPM predictions have the wrong sign; the third seed is
+excluded from observational equivalence because its walk MSE fails the
+forecast gate.
 
-The repair result is not a causal certificate. Figure~\ref{fig:boundaries}
-summarizes four boundary tests that are deliberately reported as limits rather
-than hidden as failures. Leave-one-trap-out evaluation shows that repair
-generalizes on held-out proxy, delayed-effect, and seasonal-confounding traps,
-but initially fails completely on a held-out regime switch. Table~\ref{tab:regime}
-turns that failure into a diagnostic: without regime labels, the gated probe
-misses the large effect; with mechanism-specific labels, false claims fall
-rapidly across two training seeds and a shifted data split. Intervention-amplitude
-shift raises gated false claims from 0 at the training amplitude to about 0.21
-at larger amplitudes; target-amplitude labels can restore calibration, but only
-by spending additional labels at the shifted scale. Dimension-augmented FI-Bench
-adds AR-noise, proxy, mixed-proxy, and seasonal distractors while keeping the
-target, outcome, and paired do-future fixed. The forecast-intervention gap is
-therefore not a four-variable artifact: direct false-claim rates remain high at
-8 and 12 variables, while gated repair remains low. EpiCF active-selection
-experiments show the sharpest external boundary: a feature-diverse selector
-helps in one split and hurts in another, so external active selection must
-itself be audited.
+\section{Discussion and Limitations}
 
-\begin{table}[t]
-\centering
-\small
-\caption{Regime-switch holdout is a recoverable calibration boundary. Entries
-are gated false-claim rates; the last column is mean do-error across the three
-replicates.}
-\label{tab:regime}
-\resizebox{\columnwidth}{!}{
-\begin{tabular}{lrrrrr}
-\toprule
-Regime labels & Seed0 & Seed1 & Split & Mean false & Mean do \\
-\midrule
-0, none & 1.000 & 1.000 & 1.000 & 1.000 & 9.927 \\
-20, random & 0.100 & 0.089 & 0.083 & 0.091 & 3.769 \\
-40, random & 0.050 & 0.022 & 0.039 & 0.037 & 3.007 \\
-80, random & 0.011 & 0.006 & 0.028 & 0.015 & 2.614 \\
-160, in-family & 0.000 & 0.000 & 0.000 & 0.000 & 1.887 \\
-\bottomrule
-\end{tabular}}
-\end{table}
+The main result is an audit principle and a transfer failure, not a causal
+identification theorem or a successful universal selector.  Controlled paired
+futures make otherwise unobservable claims measurable; EpiCF inherits the
+causal structure of a calibrated agent-based model; and Causal Chambers supplies
+measured interventions but not individual no-pulse counterfactuals.  None of
+these settings establishes prevalence in uncontrolled deployment.
 
-\begin{figure*}[t]
-\centering
-\includegraphics[width=0.96\textwidth]{figures/figure3_boundary_dashboard.png}
-\caption{Boundary dashboard. Gated repair is useful but not invariant:
-mechanism holdout fails on regime switch before mechanism-specific labels are
-added, amplitude shift requires target-scale labels, dimensional scaling
-preserves the gap-and-repair pattern, and EpiCF active selection is
-split-sensitive. Each panel states a boundary rather than hiding a failure.}
-\label{fig:boundaries}
-\end{figure*}
+For well-specified no-intercept ridge, let $A_S=X_S^\top X_S$,
+$\Sigma=\mathbb E[xx^\top]$, and target $\theta$.  For $\lambda>0$,
+\[
+R_\lambda(S)=\lambda^2\theta^\top(A_S+\lambda I)^{-1}
+\Sigma(A_S+\lambda I)^{-1}\theta.
+\]
+If $A_S$ and $\Sigma$ share eigenbasis $U$, with $\vartheta=U^\top\theta$,
+direction $k$ contributes
+$\sigma_k\vartheta_k^2[\lambda/(a_{S,k}+\lambda)]^2$.  Dominance in all
+$\sigma_k\vartheta_k^2>0$ directions suffices for alignment; if spectra
+otherwise agree, omitting $k$ covered with information $a>0$ adds
+$\sigma_k\vartheta_k^2\{1-[\lambda/(a+\lambda)]^2\}>0$ risk.
 
-\subsection{RQ5: External Scenario and Graph Evidence}
+The theory covers named linear classes, not noisy, misspecified, or nonlinear
+learners.  Empirical gated ridge and the smooth nearest-neighbor radius bound
+can order sets differently under structural invariances, policy balance, or
+extra representative labels.  We establish only that two benchmark-input
+proxies fail zero-retuning external control.
 
-EpiCF-Bench provides a useful external check because it contains paired
-factual and counterfactual policy-scenario trajectories generated by a
-calibrated agent-based model. We use the single-policy CSV, deduplicate
-county-day rows, split counties into train/probe/test groups, and train the
-pooled Transformer only on factual scenario histories. Across two independent
-county splits and training seeds, direct rollout has lower factual forecast
-error than persistence but much larger counterfactual-scenario and effect
-errors, which is the external version of the forecast-intervention gap. Probe
-repair reduces those errors, but external active selection is not stable enough
-to claim selector superiority.
+Readout sensitivity is structured, not absent.  The six-reader replay rejects
+a gated-ridge artifact, while radius 1-NN's low-budget behavior rejects
+learner-independent inferiority of every search-selected set.  Our claim is
+all-budget conflict across evaluated protocols, not a universal learner order.
 
-\begin{table}[t]
-\centering
-\small
-\caption{EpiCF paired-scenario results across two split/training seeds. The
-result supports an external scenario sanity check, not real-world
-same-history do validation.}
-\label{tab:epicf}
-\begin{tabular}{llrrrr}
-\toprule
-Rep. & Model & Forecast & CF & Effect & False \\
-\midrule
-Mean & Persistence & 0.473 & 0.477 & 0.300 & 0.163 \\
-0 & Direct & 0.454 & 0.815 & 0.728 & 0.320 \\
-0 & Ridge probe & 0.454 & 0.506 & 0.267 & 0.121 \\
-1 & Direct & 0.431 & 0.846 & 0.740 & 0.296 \\
-1 & Ridge probe & 0.431 & 0.501 & 0.244 & 0.128 \\
-Mean & Direct & 0.443 & 0.831 & 0.734 & 0.308 \\
-Mean & Ridge probe & 0.443 & 0.503 & 0.255 & 0.125 \\
-\bottomrule
-\end{tabular}
-\end{table}
+Utility choices also matter.  Discovery counts each false claim once, whereas
+correction averages binary and continuous loss over a deployment mixture.
+Different costs for false positives, abstention, large errors, or policy groups
+can move the frontier.  We fix the claim threshold before selector comparison,
+report claim rate and trajectory error beside binary risk, and expose pooled and
+worst-policy outcomes rather than selecting one favorable utility afterward.
 
-\paragraph{Graph recovery.}
-PCMCI-ParCorr and DYNOTEARS are evaluated as package-level temporal graph
-baselines. DYNOTEARS is strong on graph recovery, with false-edge rate 0.006
-and correct rate 0.954, while PCMCI reduces false edges compared with raw
-correlation and VAR. These results should not be framed as graph baselines
-being weak. Instead, they show that graph recovery is a different claim type:
-a method can be strong at edge recovery without directly evaluating
-do-trajectory or treatment-effect fidelity.
+The synthetic hierarchy contains five forecasters and ten pools per model;
+fifty pools are not fifty independent models.  EpiCF uses five disjoint county
+folds with three model seeds nested per fold.  The physical replication uses two complete walk
+holdouts but one residual-TCN architecture.  Finally, the correction head
+isolates audit-set information and does not cover base-model fine-tuning,
+online control, or policy optimization.
 
-\begin{table}[t]
-\centering
-\small
-\caption{Graph-recovery baselines answer a different claim type. DYNOTEARS is
-strong at edge recovery, but graph accuracy is not do-trajectory fidelity.}
-\label{tab:graph}
-\begin{tabular}{lrrrr}
-\toprule
-Baseline & Pred & False edge & Missed & Correct \\
-\midrule
-Lagged corr. & 1.000 & 0.600 & 0.000 & 0.400 \\
-Granger VAR & 0.864 & 0.464 & 0.000 & 0.536 \\
-PCMCI & 0.666 & 0.266 & 0.000 & 0.734 \\
-DYNOTEARS & 0.366 & 0.006 & 0.040 & 0.954 \\
-\bottomrule
-\end{tabular}
-\end{table}
+\section{Implications for Active Auditing}
 
-The final interpretation step is to bind each empirical block to the claim it
-actually supports. The gap overview supports forecast-intervention
-separability, not universal model failure. ACST supports efficient exposure,
-not causal certification. Gated repair supports calibrated readout under
-available labels, not mechanism- or shift-invariant repair. The graph hook
-supports evidence separation, not the claim that graph baselines are weak.
+\paragraph{An audit result is a vector, not a scalar.}
+The experiments produce three different rankings from one queried set: failure
+yield, population evaluation, and usefulness for correction.  Reporting only
+yield rewards concentrated failure modes.  Reporting only held-out risk hides
+whether an auditor ever exposed rare failures.  Reporting prevalence from an
+adaptively selected set without an active-testing estimator adds a third error.
+A reusable audit record should therefore retain selection propensities and
+group identities, but score discovery, estimation, and correction separately.
 
-\section{Limitations}
+\paragraph{Support must name its target and transfer envelope.}
+The two constraints display different failure signatures.  Average linear
+information is a correct posterior-variance quantity for its stated model, but
+its basis does not predict EpiCF correction risk.  Worst-case radius broadens the
+geometry, yet a development reference set can still miss policy-conditional
+support, and locally feasible search choices can make later prefixes
+infeasible.  A future guarantee must specify the correction learner, the
+deployment groups, the representation, and the condition under which reference
+coverage extends to deployment.  ``Diverse'' or ``representative'' is not a
+certificate until those objects are named.
 
-The empirical evidence is intentionally centered on synthetic paired
-interventions because counterfactual futures are required to evaluate
-intervention-effect and do-trajectory fidelity. EpiCF adds an external
-paired-scenario check, but its counterfactuals are generated by a calibrated
-agent-based model rather than observed real-world do-futures. We therefore do
-not claim real deployment validity or identification under hidden confounding.
+\paragraph{A credible hybrid needs prefix extendibility.}
+Prefix $S_t$ is $B$-extendible for target $\gamma$ if $B-t$ unqueried points
+can complete it to $C(S_B)\leq\gamma$.  One-step feasibility is weaker.  With
+$P_{\rm ref}=\{0,10,20\}$, candidates $\{0,10,11,20\}$, $B=3$, and
+$\kappa=1.5$, pure-radius risks are $100,100,0$.  Query 11 passes because
+$121\leq1.5(100)$, but two queries cannot attain zero radius.  Preserving
+extendibility guarantees terminal feasibility by induction, though checking
+completions may be combinatorial.  RCAS fallbacks exhibit this failure mode;
+group constraints are also needed.  We claim no validated lookahead solution.
 
-The current TSFM evidence is also bounded in scale. Chronos is evaluated
-through a univariate wrapper, Moirai uses the R-small multivariate checkpoint,
-and the pooled Transformer is TSFM-adjacent rather than pretrained. Rollout
-ablations reduce the chance that the gap is a single-edit artifact: final-edit
-false rates range from 0.263 to 0.813 and persistent overrides from 0.933 to
-0.950. The results support the audit thesis, not a universal statement that
-all TSFMs fail intervention tasks.
+\section{Reproducibility and Decision Discipline}
 
-Finally, repair and active selection are not invariant. Gated repair misses a
-held-out regime-switch mechanism without mechanism-specific labels and loses
-calibration under intervention amplitude shift unless target-amplitude labels
-are added. External active selection is split-sensitive on EpiCF: feature
-diversity helps in one split and hurts in another. These failures are part of
-the contribution because they define when the audit should stop at exposure
-rather than claim repair.
+Reported choices are separated from test data.  Forecaster training, posterior
+development, policy calibration, audit pools, and correction tests use disjoint
+seed blocks; county roles and five outer folds are mutually disjoint.
+Hierarchical resampling nests model seeds within folds.  ENS and constrained
+policies plan separately per budget; fixed policies use nested prefixes.  We
+store selected keys, labels, streams, fallbacks, splits, and outputs.  Versioned
+failed gates stop tuning: the linear factor stays fixed and the radius failure
+cancels fresh controlled testing, retaining its negative transfer evidence.
 
 \section{Conclusion}
 
-This paper addresses a narrow but important problem: forecasting evidence is
-often easier to obtain than intervention evidence, but the two should not be
-treated as interchangeable. FI-Bench makes this distinction measurable by
-pairing observational and interventional futures, and ACST turns the
-distinction into an active stress-test protocol. Experiments show that
-forecast, graph-recovery, treatment-effect, trajectory, exposure, and repair
-claims can diverge sharply. The practical takeaway is conservative: before a
-time-series forecasting model is used to support intervention claims, those
-claims should be audited directly and reported as a separate evidence axis.
-Extending this audit from controlled paired interventions and ABM-calibrated
-scenarios to real deployments with partial or noisy intervention evidence is
-the next step.
+Costly intervention labels serve distinct discovery and held-out correction
+objectives whose optima can separate arbitrarily.  The conflict survives neutral
+ties, nested replication, nonmyopic search, and official-input policy scenarios;
+physical data separately support the audit premise.  Worst-support search is
+adverse for five of six readers, though aligned 1-NN helps at low budgets, and
+neither support proxy gives all-budget external control.  Audits should report
+discovery, representative evaluation, and correction separately.
 
 \clearpage
 \bibliography{references}

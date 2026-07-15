@@ -1,7 +1,7 @@
 # Experiment Report
 
-> Last updated: 2026-07-09  
-> Scope: completed results that are useful for paper claims, experimental decisions, or reproducibility.  
+> Last updated: 2026-07-13
+> Scope: completed results that are useful for paper claims, experimental decisions, or reproducibility.
 > Rule: unfinished work belongs in `NEXT_STEPS.md`; chronology belongs in `analysis/reproduction_log.md`.
 
 ---
@@ -11,26 +11,40 @@
 Current working title:
 
 ```text
-A Forecast Is Not an Intervention:
-Active Causal Stress-Testing of Time-Series Forecasting Models
+Finding Failures Is Not Fixing Them:
+The Discovery--Correction Conflict in Time-Series Intervention Audits
 ```
 
 Current thesis:
 
 ```text
-Forecasting accuracy is not intervention competence. The paper audits whether
-time-series forecasting models, including foundation-model-style interfaces,
-can make false intervention claims even when observational forecasts are
-accurate.
+The same scarce intervention outcomes can be valuable for exposing false
+claims yet poor evidence for correcting held-out claims. The paper proves this
+same-budget separation for a standard ridge reader, measures it under strong
+search and representative baselines, falsifies two natural support remedies
+under zero-retuning transfer, and uses measured physical interventions only as
+a separate premise check.
 ```
 
 Current status:
 
 ```text
-Paper-facing evidence C1--C21 is complete for the current AAAI method-upgrade
-framing. The latest addition is a principled budgeted intervention-claim
-discovery suite that separates false-claim exposure from downstream repair. The
-compiled paper target remains 8 pages, with References beginning on page 8.
+Paper-facing evidence C1--C49 is logged. N59B establishes a valid information
+witness but not a successful joint method. N60A then rejects the declared score
+repair: development labels choose the contextual expert in all 19 cells, yet it
+still loses discovery to static affine design on every VAR budget. DIWS method
+development is closed under the preregistered rule. N60D further rejects the
+reader-conditioned F-design reset: reusable oracle sets exist, but the learned
+score cannot find them and the finite-class condition does not track VAR reader
+error. No fresh confirmation is authorized, and the old N54 reserve remains
+sealed. N61 replaces the coordinate-lookup construction with an exact standard
+linear-ridge separation. N62 then derives an exact ridge-risk decomposition and
+a reader-relevant alignment/divergence condition in a shared-eigenbasis class.
+N63's three-emphasis review rates the result as a strong weak-accept/credible-
+accept AAAI paper, not an oral-level method contribution. N64 finalizes the
+theory reading order and freezes experiments. The compiled manuscript has seven
+body pages and References begins on the first line of page 8; the full project
+suite reports 174 passed and 5 skipped.
 ```
 
 ---
@@ -1956,6 +1970,489 @@ analysis/paper_assets/figure_acst_principled_4090_20260709_n27_server_budget_cur
 analysis/paper_assets/figure_acst_principled_4090_20260709_n27_server_exposure_curve.png
 ```
 
+---
+
+## N43 Zero-Retuning EpiCF Transfer: Locked and Running
+
+Protocol:
+
+```text
+external domain: EpiCF-Bench single time-varying policy
+query unit: one county-anchor paired policy-scenario trajectory
+four-way role split: 80 train / 25 development / 24 pool / 24 test counties
+outer replication: five mutually disjoint 24-county test folds
+model replication: three Transformer initializations per fold
+budgets: 5/10/20/40
+strategies: random, effect claim, k-center, ENS, A-optimal, locked ICAS
+learners: ridge and soft gated ridge
+ICAS transfer: kappa 1.50, 12 PCA components, information ridge 10,
+               ENS 25-NN and unit prior; no EpiCF retuning
+```
+
+The complete gate and stop rules were written before formal outcomes in:
+
+```text
+analysis/n43_epicf_icas_transfer_preregister_20260711.md
+```
+
+The first launcher was stopped with zero completed outputs to replace repeated
+random test splits by disjoint outer test folds. Four unread private-server
+outputs were abandoned after that network became unreachable; all 15 units are
+rerun on one public mirror. Before any mirror output completed, comparison with
+the official EpiCF preprocessing source exposed an invalid factual-only
+scenario bit. The corrected adapter pointwise complements the daily treatment
+sequence and uses the official S/E/R/M covariates. Acquisition settings and
+gates did not change. Real-CSV complement error is exactly zero.
+
+The public mirror uses two workers with explicit BLAS thread limits. Two
+complete JSONs survived an SSH wrapper interruption and were copied
+byte-for-byte to the formal suffix after parse-only validation; the restartable
+grid skips them. No formal outcome field is inspected until all 15 units pass
+`validate_n43_formal_outputs.py`.
+
+Formal decision (15 fold--model units; 20,000 hierarchical bootstrap draws):
+
+```text
+ICAS minus k-center, gated learner
+B=5:  discovery +1.667 [1.067, 2.200], false claim +0.1213
+B=10: discovery +2.933 [1.867, 3.800], false claim +0.0938
+B=20: discovery +5.000 [3.733, 6.200], false claim -0.0164
+B=40: discovery +8.400 [5.800, 11.000], false claim +0.0565
+```
+
+The discovery intervals exclude zero at every budget, but only B=20 satisfies
+the predeclared all-budget `+0.02` correction-risk requirement. Primary and
+broad transfer gates therefore fail. Locked ICAS is scoped to FI-Bench; no
+EpiCF kappa, PCA, ridge, descriptor, or split tuning is allowed.
+
+The failure is not merely a loose ICAS allocation. Pure A-optimal support has
+false-claim differences versus k-center of `+0.0735/+0.0228/-0.0040/+0.0287`
+at B=5/10/20/40, and at B=40 its interval is strictly positive. The external
+diagnosis therefore implicates the linear average-variance support geometry.
+N44 tests adaptive nonlinear uncertainty/failure coverage before any new
+certificate is designed.
+
+## N44 Closest Baseline and Harder External Domain
+
+Literature decision:
+
+```text
+ICLR 2025 Uncertainty Herding already owns adaptive uncertainty-coverage
+selection across low and high label budgets. Generic informative-representative
+interpolation is therefore not an ICAS novelty claim.
+```
+
+Implemented before any N44 outcome:
+
+```text
+uncertainty_coverage_herding.py
+  - published margin uncertainty-coverage baseline
+  - failure-mass coverage adaptation for rare-target discovery
+  - initial labeled coverage and adaptive kernel radius
+  - leave-one-out k-NN ECE temperature selection
+  - sequential updates using only queried pool outcomes
+
+epicf_multi_policy.py
+  - official F-F / CF-F / F-CF / CF-CF schema
+  - pointwise-complemented school/occupation treatment sequences
+  - three counterfactual policy queries per county-anchor
+  - factual-only normalization/training arrays
+
+additional hard baselines/readouts
+  - policy-stratified k-center with balanced policy prefixes
+  - pooled and worst-policy false-claim/trajectory risk
+  - FCCM, Causal-BALD, and Type-S active decision acquisition added to the
+    closest-work collision ledger
+```
+
+Both official EpiCF CSVs match their Zenodo MD5 hashes. The multi-policy file
+contains 153 counties after the same county-day deduplication used by the
+single-policy adapter, 168 days, and three counterfactual policy combinations.
+It remains sealed as a harder N44 confirmation domain until N43 is decided.
+
+Validation:
+
+```text
+48 unit tests pass.
+The corrected single-policy smoke produced 225/216/216 development/pool/test
+candidates. The multi-policy smoke produced 675/648/648 candidates. Both have
+finite records and unique county-anchor-policy keys. Smoke metrics are not
+eligible for manuscript claims or method selection.
+```
+
+Formal single-policy collision decision (15 fold--model units):
+
+```text
+ICAS minus adaptive margin UHerding
+  discovery: +0.67/+0.87/+0.60/+1.00, but every interval includes zero
+  false claim: +0.0207/-0.0059/-0.0543/-0.0117
+
+ICAS minus adaptive failure-mass UHerding
+  discovery: -0.27/-0.47/-1.53/-2.87; B=20/40 intervals exclude zero
+  false claim: +0.0204/-0.0318/-0.0694/+0.0015
+```
+
+Neither preregistered conclusion gate passes. ICAS is not empirically subsumed
+on both utilities because it corrects better than failure-mass herding at
+B=10/20, but it also does not earn a strong distinct-method claim. Both herding
+variants remain correction-poorer than k-center in several cells. This supports
+N45's geometry diagnosis but requires removing strong ICAS novelty unless RCAS
+passes a fresh interacting-policy confirmation.
+
+## N45 Radius-Certified Active Search
+
+N45 replaces A-optimal average linear variance with maximum squared distance
+from the development deployment support to the selected pool prefix. RCAS
+maximizes full-candidate ENS subject to a `1.50x` pure-radius prefix risk,
+copying the locked factor rather than opening a new sweep. The single-policy
+grid is explicitly developmental because N43/N44 outcomes are already known.
+Only untouched multi-policy outcomes can support confirmation. The complete
+method and stop gates are frozen in
+`analysis/n45_radius_certified_search_preregister_20260711.md`.
+
+Single-policy development gate (15 fold--model units):
+
+```text
+RCAS minus ICAS false-claim risk:
+  B=5 -0.1272, B=10 -0.0846, B=20 +0.0198, B=40 -0.0349
+RCAS/ICAS discovery retention:
+  0.833, 0.833, 0.977, 1.018
+RCAS minus k-center discovery:
+  +1.067, +1.867, +4.733, +8.800; all intervals exclude zero
+RCAS minus k-center false-claim risk:
+  -0.0059, +0.0093, +0.0034, +0.0216
+```
+
+All four development conditions pass. The B=40 k-center excess is 0.0016 above
+the per-budget risk tolerance, so this is not reported as external
+confirmation. A multi-policy smoke verifies 675/648/648 candidates, finite
+pooled/worst-policy metrics, exactly 5/5/5 policy-stratified queries at B=15,
+and zero RCAS fallback in the smoke prefix. The untouched 5x3 multi-policy grid
+is the sole N45 confirmation.
+
+The formal multi-policy confirmation completed all 15 fold--model units and
+passed structural validation (1080 records; 120 mutually exclusive test
+counties). It failed the preregistered gate:
+
+```text
+RCAS minus policy-k-center discovery:
+  B=15 +1.53 [0.33, 2.73]
+  B=30 +5.00 [3.67, 6.47]
+  B=60 +13.80 [11.00, 16.13]
+  B=120 +28.53 [26.13, 31.00]
+pooled false-claim excess:
+  +0.014, +0.011, +0.032, +0.034
+worst-policy false-claim excess:
+  +0.064, +0.015, +0.039, +0.051
+intervention-RMSE difference:
+  +0.010, +0.003, +0.005, +0.014
+```
+
+Thus discovery improves significantly at every budget, but the all-budget
+pooled/worst-policy risk rules fail, RMSE is worse at every budget, and
+failure-mass herding Pareto-dominates RCAS at B=120. Post-decision composition
+analysis shows that RCAS assigns 42.7--45.5% of queries to CF-F rather than the
+one-third policy balance; 88.9--94.8% of those selected CF-F claims are
+failures. It also logs 5/18/23/25 certificate fallbacks across the 15 units at
+budgets 15/30/60/120. Pure radius support is itself correction-poorer than
+k-center at high budgets. These diagnostics are consistent with external
+support misspecification, search-induced policy imbalance, and lost prefix
+feasibility; they do not authorize a new factor sweep. Selector development
+stops.
+
+## N46 Conditional Fresh FI-Bench Confirmation
+
+Before any N45 multi-policy outcome was inspected, N46 was frozen as a
+conditional second-domain confirmation. It uses new audit pools `2200:2600`,
+new correction seeds `2800:2840`, and new model initializations 5--9. The
+locked comparison set is k-center, ENS, pure radius, pure A-optimal, ICAS,
+RCAS, and both adaptive herding variants. Its all-budget risk, discovery,
+ICAS-retention, closest-baseline non-domination, and zero-fallback rules are in
+`analysis/n46_rcas_fibench_confirmation_preregister_20260711.md`.
+
+The FI-Bench evaluator now supports both `radius_support` and `rcas_f150`.
+It also logs a secondary exact 1-nearest-neighbor readout in the standardized
+radius representation, so the learner named in the support proposition is
+empirically checked without changing the primary gated-ridge gate. All 57
+tests pass, and one-epoch end-to-end smokes produced complete finite records
+with both search and certificate-selected RCAS queries. N45 failed, so N46 is
+cancelled without syncing or execution. Its preregister, implementation,
+validator, and smoke are retained only as an audit trail.
+
+## N47 Branch-C Rebuild and Strict Claim Audit
+
+After N45 failed, the manuscript was rebuilt around the general
+discovery--correction conflict rather than a retained ICAS/RCAS method. The
+title, abstract, introduction, experiment order, cross-domain figure, and
+falsification ledger now treat both constraints as zero-retuning tests. HiBug2
+and AuditDM are explicit novelty boundaries. A three-reviewer strict pass and
+claim--evidence audit are stored in:
+
+```text
+review/n47_branch_c_strict_review_20260712.md
+analysis/n47_claim_evidence_audit_20260712.md
+```
+
+That pass removed the unsupported claim that the physical study tests the
+discovery--correction ranking, replaced causal N45 diagnosis language, defined
+the false-claim threshold and EpiCF policy codes, and exposed ungated-ridge
+sensitivity. The paper remains seven body pages with References starting on
+page 8.
+
+## N48 Correction-Readout Robustness
+
+N48 addresses the strict review's largest remaining empirical risk: that the
+N45 correction result is an artifact of one gated-ridge reader. This is a
+post-confirmation fixed-selection sensitivity, not a new external
+confirmation. Before reading any N48 result, six readouts and a replay
+validator were frozen in
+`analysis/n48_correction_readout_robustness_preregister_20260712.md`.
+
+The grid exactly reuses N45's five folds, three model seeds, four budgets, and
+selected trajectories for policy-k-center, ENS, RCAS, and failure-mass
+herding. Validation passes:
+
+```text
+15 files
+1,440 records
+240 N45 selected-key sequences replayed exactly
+120 mutually exclusive test counties
+six finite correction readers per strategy/budget
+```
+
+The locked decision is **cross-readout discovery--correction conflict**. Five
+of six readers support the preregistered rule:
+
+```text
+extra_trees
+gated_extra_trees
+gated_ridge
+ridge
+standardized_5nn
+```
+
+The strongest interval results for RCAS minus policy-k-center are:
+
+```text
+ExtraTrees RMSE:
+  B30 +0.072 [0.045, 0.105]
+  B60 +0.042 [0.015, 0.079]
+  B120 +0.045 [0.024, 0.070]
+Gated ExtraTrees RMSE:
+  B30 +0.057 [0.017, 0.098]
+  B60 +0.047 [0.009, 0.086]
+  B120 +0.063 [0.031, 0.095]
+Standardized 5-NN RMSE:
+  B60 +0.049 [0.001, 0.099]
+  B120 +0.088 [0.056, 0.123]
+```
+
+The exact certificate-aligned radius 1-NN is the informative exception. Its
+mean RCAS differences are favorable at B15/B30 and near zero at B60, but at
+B120 both trajectory RMSE (`+0.061 [0.016, 0.110]`) and worst-policy
+false-claim risk (`+0.060 [0.023, 0.094]`) reverse significantly. Thus matching
+the reader to the radius geometry helps locally but does not provide
+all-budget transfer. The result rules out a gated-ridge-only explanation while
+also forbidding learner-independent language.
+
+Canonical N48 artifacts:
+
+```text
+outputs/epicf_readouts_multi_4090_20260712_n48_sp*_m*_server.json
+outputs/epicf_readouts_multi_4090_20260712_n48_sp*_m*_server.md
+analysis/paper_assets/table_epicf_readouts_multi_4090_20260712_n48_sp*_m*_records.csv
+analysis/n48_correction_readout_robustness_20260712.json
+analysis/n48_correction_readout_robustness_20260712.md
+analysis/n48_correction_readout_robustness_20260712_summary.csv
+analysis/n48_correction_readout_robustness_20260712_contrasts.csv
+analysis/paper_assets/figure_cross_domain_audit_failure.{svg,pdf,png,tiff}
+```
+
+## N49 Integrated Theory, Paper, and Review Gate
+
+N49 closes the current evidence cycle without reopening selector development.
+The theory supplement now defines terminal prefix extendibility and gives a
+finite counterexample showing that one-step radius feasibility does not retain
+a terminal certificate. The paper states the constructive implication but does
+not claim an efficient lookahead algorithm.
+
+Figure 2(c) now reports the N48 six-reader RMSE matrix rather than a single
+gated-ridge summary. The abstract, contribution list, RQ4, discussion,
+falsification ledger, and conclusion distinguish independent replication from
+post-confirmation fixed-selection sensitivity. The final strict review is:
+
+```text
+review/n49_integrated_strict_review_20260712.md
+```
+
+Its three reviewers converge on a borderline-positive to weak-accept AAAI
+posture. No central claim lacks stated evidence after scope repair. The
+remaining ceiling risks are explicit: learner-specific existence theory,
+post-confirmation rather than fresh cross-reader confirmation, five top-level
+synthetic models/five external folds, no successful general selector, and no
+physical test of the acquisition ranking.
+
+Final verification:
+
+```text
+64 pytest cases passed
+Python compileall passed for src/ and scripts/
+paper.pdf: 8 pages; page 8 starts with References
+no overfull boxes, undefined references, or undefined citations
+pages 1--8 visually inspected; final pages 5--7 re-rendered after wording edits
+ReproducibilityChecklist.tex compiles standalone
+```
+
+Decision:
+
+```text
+KEEP the integrated discovery--correction paper as the frozen submission-ready
+draft. Do not tune another selector on N43/N45 confirmation folds. Any further
+algorithmic claim must begin with a new preregistration, a terminally
+extendible/group-aware policy, and genuinely unused transfer data.
+```
+
+## N51 Fold and Simultaneous Inference Sensitivity
+
+The 2026-07-13 core audit correctly noted that the EpiCF hierarchy contains
+five top-level county folds, with three model seeds nested within each fold.
+N51 therefore re-expresses N45 at the fold level and recomputes every primary
+contrast after deleting one fold. This is post-confirmation sensitivity, not
+new confirmation.
+
+For RCAS minus policy-stratified k-center with the gated-ridge reader,
+discovery gains remain positive at all four budgets in every leave-one-fold-out
+analysis. The support-control failure also remains in all five analyses. The
+fold-averaged discovery gains across budgets are `+11.50`, `+12.33`, `+10.67`,
+`+11.92`, and `+14.67`; no single fold creates the headline ranking. Risk is
+more heterogeneous across folds, which is why the paper must retain the
+five-fold and directional-risk qualifiers.
+
+N51 also applies a hierarchical-bootstrap max-absolute-deviation interval to
+the complete N48 reader-by-budget family, separately for each metric. Across
+all 24 cells, RCAS discovery gains exclude zero simultaneously at B30, B60,
+and B120 for all six readers. No pooled-risk, worst-policy-risk, or RMSE cell
+excludes zero under the corresponding simultaneous family. The earlier
+pointwise intervals remain valid as pointwise results, but risk/RMSE language
+must be directional rather than familywise-significant.
+
+Canonical N51 artifacts:
+
+```text
+analysis/n51_inference_sensitivity_20260713.json
+analysis/n51_inference_sensitivity_20260713.md
+analysis/n51_inference_sensitivity_20260713_n45_fold_effects.csv
+analysis/n51_inference_sensitivity_20260713_n45_lofo.csv
+analysis/n51_inference_sensitivity_20260713_n48_simultaneous.csv
+scripts/analyze_n45_n48_inference_sensitivity.py
+```
+
+Verification after adding the feature-contract tests and release tooling:
+
+```text
+68 pytest cases passed
+N43, both N45 grids, and N48 formal validators passed again
+N48 selected-key replay: 240/240 trajectories
+```
+
+## N38: Risk-Constrained Audit-to-Adapt (started 2026-07-11)
+
+N34 established that fixed 25/50/75% search allocations cannot satisfy the
+same correction-risk constraint at every budget. N38 tests a state-adaptive
+alternative. At each query, full-candidate ENS supplies the nonmyopic discovery
+value. A development-only effect fantasy model predicts the queried outcome,
+and a low-dimensional ridge readout estimates correction risk on a disjoint
+development-risk half. RCAA chooses the highest-ENS candidate whose estimated
+risk is within a fixed slack of the best candidate at that state.
+
+The pool's failure label and true effect are revealed only after selection.
+The correction test is never used for acquisition. Three risk slacks
+`{0.02, 0.05, 0.10}` and the acceptance rule were frozen in
+`analysis/n38_rcaa_preregister_20260711.md` before the five-seed calibration
+run. A local end-to-end smoke completed and all 21 unit tests pass. Five server
+jobs are currently running on calibration pools `500:700`; no result has yet
+been used to change the method family.
+
+### N38 decision
+
+N38 failed its preregistered gate. Every RCAA slack improved discovery over
+k-center at all four budgets, but repair-false excess was `0.096--0.103` at
+budget 10 and approximately `0.17--0.20` at budgets 20/40. The selected policy
+is therefore `None`, and no N35 confirmation was run.
+
+The failure is structural rather than a slack issue. `repair_greedy` selected
+only common-driver examples through budget 20 and retained false-claim risk
+`0.200` at every budget. The mean binary proxy admitted a constant-zero effect
+solution and did not represent the support needed by the final trajectory
+correction head.
+
+## N39: Distributionally Robust Audit-to-Adapt (started 2026-07-11)
+
+N39 replaces the failed mean proxy with the maximum of null-group commission,
+active-group false-claim risk, and active normalized trajectory RMSE. Fantasy
+updates predict full effect trajectories, and grouping uses only the measured
+effect magnitude threshold, never synthetic trap identity. New calibration
+pools `700:900` and correction seeds `1240:1280` were frozen before execution;
+N38 and N35 outcomes are excluded from the N39 gate. All 23 tests and the local
+smoke pass.
+
+### N39 decision
+
+N39 failed the unchanged gate. The strictest factor improved substantially over
+N38 and reached repair-false excess `0.0204` at budget 40, but still exceeded
+k-center by `0.1098` and `0.1010` at budgets 10 and 20. Outcome-fantasy risk is
+therefore not accepted as a reliable controller for the final gated head.
+
+## N40: Information-Certified Active Search (started 2026-07-11)
+
+N40 removes unqueried-outcome fantasies. It uses an A-optimal linear-design
+criterion as an established correction-support certificate and maximizes ENS
+within a factor of the pure A-optimal prefix risk. The design basis contains 12
+development-fitted PCA components, observable audit descriptors, and an
+intercept. Factors `{1.05,1.25,1.50}`, information ridge 10, fresh pools
+`900:1100`, and correction test `1280:1320` were frozen before execution. This
+is the final method attempt for the current submission.
+
+### N40 calibration decision
+
+N40 passed. `icas_f150` was locked automatically. Relative to k-center, its
+mean discovery gains were `+0.88`, `+1.40`, `+2.68`, and `+5.00` at budgets
+5/10/20/40, while correction false-claim excesses were all nonpositive
+(`-0.199`, `-0.145`, `-0.027`, `-0.0004`). Neither the factor nor the gate was
+changed after observing these results.
+
+## N41: Untouched ICAS confirmation (started 2026-07-11)
+
+The locked `icas_f150` policy will now be run once on ten untouched pools
+`1400:1800`, correction test `2000:2040`, and five model seeds. K-center, ENS,
+and pure A-optimal design are rerun in the same jobs. The method survives only
+under the preregistered all-budget risk gate plus a positive hierarchical
+discovery-gain interval at at least one budget.
+
+### N41 final decision
+
+N41 passed all preregistered conditions on 50 untouched model--pool units.
+Relative to k-center, locked ICAS discovery gains were:
+
+```text
+B=5:  +1.32 [0.82, 1.82]
+B=10: +2.08 [1.48, 2.70]
+B=20: +3.16 [2.40, 3.90]
+B=40: +5.00 [3.52, 6.70]
+```
+
+False-claim-risk differences were `-0.1162`, `-0.1226`, `-0.0227`, and
+`-0.0016`, all below the locked `+0.02` tolerance. Continuous do-error is more
+qualified: it improves at B=10, is unresolved at B=5/20, and worsens slightly
+at B=40 by `+0.022 [0.006,0.037]`. The final manuscript therefore claims
+binary false-claim-risk control and a Bayesian linear posterior-variance
+certificate, not uniform trajectory-risk improvement.
+
+ICAS certificate-fallback query rates are 0%, 0.6%, 2.9%, and 1.1% at budgets
+5/10/20/40. The method, theorem, paired confirmation table, A-optimal baseline,
+frontier figure, and limitations are integrated into the eight-page PDF. Page
+8 starts with References, and visual inspection found no overlap or clipping.
+
 Configuration:
 
 ```text
@@ -2033,6 +2530,1060 @@ and the oracle upper bound.
 
 ---
 
+## N28. Discovery-Optimal Tie-Breaking and Repair-Risk Distribution
+
+Run ID: `discovery_repair_oracles_4090_20260711_n28_gate`
+
+Purpose:
+
+```text
+Test whether the N27 discovery--repair result is only an artifact of the
+effect-error tie-breaking used by oracle_false. Compare multiple label sets
+that are equally discovery-optimal but differ in severity, random tie-breaking,
+representation coverage, and mechanism stratification.
+```
+
+Protocol:
+
+```text
+machine: 4090 server
+forecaster train seeds: 0:80
+audit pool seeds: 80:160
+repair test seeds: 160:200
+all three seed blocks are disjoint
+pool: 400 examples, 164 false claims
+budgets: 20, 40
+stochastic repeats: 10
+all selections are nested prefixes of one per-repeat trajectory
+correction target: gated soft trajectory probe
+```
+
+Main readout:
+
+| Strategy | B | Discoveries | Trap entropy | Repair false rate | 5--95% | Repair do-error | 5--95% |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| severity false oracle | 20 | 20.0 | 0.000 | 0.800 | deterministic | 10.416 | deterministic |
+| composition-matched false oracle | 20 | 20.0 | 0.000 | 0.799 | 0.794--0.800 | 9.108 | 6.596--11.529 |
+| random-tie false oracle | 20 | 20.0 | 0.883 | 0.362 | 0.171--0.489 | 1.328 | 1.030--2.053 |
+| diverse false oracle | 20 | 20.0 | 0.946 | 0.362 | 0.199--0.408 | 1.181 | 0.955--1.402 |
+| stratified false oracle | 20 | 20.0 | 0.998 | 0.383 | 0.315--0.423 | 1.375 | 1.027--2.141 |
+| random population | 20 | 9.1 | 0.949 | 0.017 | 0.000--0.075 | 1.021 | 0.879--1.260 |
+| stratified population | 20 | 7.8 | 1.000 | 0.008 | 0.000--0.020 | 0.972 | 0.884--1.064 |
+| severity false oracle | 40 | 40.0 | 0.000 | 0.800 | deterministic | 8.766 | deterministic |
+| random-tie false oracle | 40 | 40.0 | 0.896 | 0.329 | 0.172--0.421 | 1.192 | 0.937--1.833 |
+| diverse false oracle | 40 | 40.0 | 0.936 | 0.269 | 0.162--0.396 | 0.988 | 0.886--1.127 |
+| stratified false oracle | 40 | 40.0 | 0.999 | 0.361 | 0.256--0.413 | 1.389 | 0.979--1.780 |
+| random population | 40 | 17.1 | 0.960 | 0.003 | 0.000--0.010 | 0.931 | 0.873--1.048 |
+| stratified population | 40 | 16.5 | 1.000 | 0.002 | 0.000--0.008 | 0.936 | 0.852--1.017 |
+
+Interpretation:
+
+```text
+The original severity oracle materially exaggerated the conflict: its
+all-regime-switch composition leaves repair false claims at 0.800. However,
+the conflict does not disappear under random, diverse, or mechanism-stratified
+tie-breaking. Every tested false-oracle set discovers the maximum B failures,
+yet its mean held-out false-claim rate remains at least 0.269 at budget 40,
+compared with 0.002-0.003 for representative population labels.
+
+Mechanism coverage is therefore not the whole explanation. The
+mechanism-stratified false oracle has nearly maximal trap entropy but still
+repairs poorly. Failure-only labels omit the negative/control support needed by
+the gate to learn where an intervention claim should be suppressed.
+
+The continuous trajectory result is more conservative. At budget 40, the best
+diverse false oracle has do-error 0.988 versus 0.931-0.936 for representative
+labels. This is a real but much smaller gap than the binary false-claim gap.
+The current evidence is strongest for abstention/claim correction and must not
+yet be generalized to arbitrary trajectory repair learners.
+```
+
+Decision:
+
+```text
+Proceed with the audit-to-adapt paper identity and a dual-stream method that
+combines failure search with representative support. Do not use the old
+severity-oracle curve as the central proof. Replicate across model seeds and
+audit pools, then test abstention, linear correction, and nonlinear correction.
+```
+
+---
+
+## N29. Hierarchical Acquisition Replication and BICD Kill Gate
+
+Run IDs: `active_audit_hierarchical_4090_20260711_n29_s0` through `s4`
+
+Protocol:
+
+```text
+5 independently initialized forecasters
+10 independent audit pools per forecaster
+50 model-pool units total
+disjoint train (0:80), development (80:120), pool (200:580 in blocks),
+and repair-test (1000:1040) seeds
+nested budgets: 5, 10, 20, 40
+stochastic trajectories averaged inside each model-pool unit
+two-level bootstrap: resample model seeds, then pools within model
+representation shift corrected to ||z_do-z_obs||
+```
+
+Selected hierarchical readout:
+
+| Method | B=5 discoveries / repair | B=10 | B=20 | B=40 |
+|---|---:|---:|---:|---:|
+| BICD | 4.98 / 0.702 | 9.98 / 0.532 | 18.08 / 0.121 | 24.52 / 0.034 |
+| effect-only | 4.98 / 0.665 | 9.98 / 0.498 | 19.98 / 0.351 | 37.46 / 0.158 |
+| posterior-diverse | 5.00 / 0.456 | 10.00 / 0.338 | 19.98 / 0.278 | 37.90 / 0.184 |
+| posterior-uncertainty | 3.36 / 0.244 | 6.16 / 0.210 | 10.72 / 0.113 | 16.34 / 0.039 |
+| k-center | 3.90 / 0.434 | 7.34 / 0.109 | 14.22 / 0.009 | 29.14 / 0.003 |
+| random population | 2.30 / 0.198 | 4.59 / 0.077 | 9.27 / 0.015 | 18.63 / 0.004 |
+| stratified population | 2.34 / 0.076 | 4.68 / 0.024 | 9.25 / 0.008 | 18.49 / 0.004 |
+
+Key intervals:
+
+```text
+At B=10, posterior-diverse discovers 10.00 [10.00, 10.00] failures with
+repair false rate 0.338 [0.160, 0.466]. K-center discovers
+7.34 [6.56, 7.98] with repair 0.109 [0.054, 0.170], while stratified
+population discovers 4.68 [3.79, 5.78] with repair 0.024 [0.018, 0.030].
+
+At B=40, k-center discovers 29.14 [27.04, 31.24] with repair
+0.003 [0.002, 0.005], directly dominating BICD's
+24.52 [19.88, 31.54] and 0.034 [0.010, 0.063].
+```
+
+BICD decision:
+
+```text
+DROP BICD AS A NAMED METHOD.
+
+It is Pareto-dominated at budgets 5, 10, and 40. The remaining budget-20
+point does not justify a method identity, especially because BICD is a fixed
+weighted heuristic and its earlier representation-shift term was implemented
+as a full-feature norm.
+```
+
+Scientific interpretation:
+
+```text
+The discovery--repair frontier replicates across model and pool variation.
+Search-oriented selectors nearly saturate discovery but produce poor
+claim-correction labels. Representative labels give strong correction but low
+failure yield. K-center occupies a reproducible middle region and becomes the
+support/coverage baseline for the next method.
+
+The next method should explicitly allocate acquisition probability between a
+posterior-diverse search stream and a coverage/representative support stream,
+while retaining nonzero random support and query propensities. It should not be
+another fixed normalized score.
+```
+
+---
+
+## N30. Logged Dual-Stream Audit: Raw-IPW Gate
+
+Pilot run: `active_audit_dual_stream_4090_20260711_n30_pilot`
+
+Protocol:
+
+```text
+one forecaster, four independent 100-example pools, 10 trajectories per pool
+nested budgets 5/10/20/40
+20% uniform exploration at every step
+remaining mass split between posterior failure search and k-center support at
+search allocations 25%, 50%, and 75%
+all conditional query probabilities logged
+```
+
+The family traces the expected discovery--correction tradeoff. At budget 10,
+mean discoveries rise from 6.80 to 7.88 as search allocation rises from 25% to
+75%, while repair false-claim rate worsens from 0.273 to 0.350. At budget 40,
+the same sweep moves from 27.62/0.008 to 31.05/0.011. Posterior-diverse remains
+the discovery endpoint (10.00/0.566 at budget 10), and k-center remains the
+strong coverage endpoint (7.00/0.189).
+
+Raw inverse-query weighting fails the preregistered stability gate:
+
+| Search allocation | ESS/B at B=5 | B=10 | B=20 | B=40 |
+|---|---:|---:|---:|---:|
+| 25% | 0.309 | 0.210 | 0.210 | 0.229 |
+| 50% | 0.406 | 0.209 | 0.208 | 0.182 |
+| 75% | 0.409 | 0.209 | 0.208 | 0.204 |
+
+```text
+DECISION: Reject raw IPW. Positive query support is necessary but not
+sufficient for stable correction. Preserve the acquisition trajectories and
+compare clipped IPW, unweighted all-label correction, and support-only
+correction before any method claim.
+```
+
+Shared-trajectory repair-rule pilot:
+
+```text
+Clipped IPW raises mean repair ESS from 2.05/2.85/4.69/8.73 to
+3.29/6.26/12.18/24.43 for the 25% search allocation at budgets 5/10/20/40.
+Its repair false rates are 0.368/0.206/0.023/0.002, compared with raw IPW
+0.433/0.273/0.065/0.008.
+
+Unweighted correction is numerically close to clipped IPW, so it remains a
+mandatory ablation rather than a straw baseline.
+
+Support-only correction sometimes improves the binary false-claim metric at
+low budget, but worsens continuous do-error (for example 10.410 at 50% search,
+B=5) and triggers 7/40 empty-support fallbacks at 75% search, B=5.
+```
+
+Decision:
+
+```text
+Retain clipped IPW for the five-model confirmatory run, retain unweighted as
+the primary ablation, and drop support-only as a general correction rule.
+```
+
+Five-model confirmatory result:
+
+```text
+5 forecasters x 10 independent pools = 50 model-pool units
+5 random trajectories per stochastic method and pool
+two-level model/pool bootstrap with 2000 draws
+```
+
+| Method | B=5 discovery / repair | B=10 | B=20 | B=40 |
+|---|---:|---:|---:|---:|
+| 50% search, clipped | 3.80 / 0.428 | 7.56 / 0.193 | 15.02 / 0.026 | 29.36 / 0.003 |
+| 75% search, clipped | 4.11 / 0.465 | 8.21 / 0.262 | 16.20 / 0.071 | 31.68 / 0.004 |
+| k-center | 3.90 / 0.434 | 7.34 / 0.109 | 14.22 / 0.009 | 29.14 / 0.003 |
+| posterior-diverse | 5.00 / 0.456 | 10.00 / 0.338 | 19.98 / 0.278 | 37.90 / 0.184 |
+| stratified population | 2.34 / 0.076 | 4.68 / 0.024 | 9.25 / 0.008 | 18.49 / 0.004 |
+
+The 50% allocation remains on the deployable Pareto frontier at budgets
+5/10/20, and the 75% allocation remains on it at budgets 10/20/40. In paired
+hierarchical contrasts, 75% search versus k-center gains 1.98 discoveries
+[1.41, 2.59] at budget 20 for a 0.063 [0.045, 0.081] increase in repair false
+rate. At budget 40 it gains 2.54 [1.82, 3.28] discoveries, while the false-rate
+difference is 0.0014 [-0.0010, 0.0045].
+
+Clipped-IPW versus unweighted paired differences cross zero at every key
+budget. The acquisition family is therefore the supported contribution; IPW
+is not. Use unweighted correction as the default implementation and retain
+clipping only as a sensitivity analysis.
+
+Final N30 decision:
+
+```text
+KEEP the logged allocation family as a controllable discovery--correction
+frontier. Do not claim universal dominance, unbiased adaptive correction, or a
+stable advantage from propensity weighting.
+```
+
+---
+
+## N31. Causal Chambers Physical Intervention Validation
+
+Run IDs:
+
+```text
+causal_chambers_direct_4090_20260711_n31_formal
+causal_chambers_direct_4090_20260711_n31_seed1
+causal_chambers_direct_4090_20260711_n31_seed2
+```
+
+Protocol:
+
+```text
+forecaster training: seven complete wt_walks_v1 actuator-random-walk runs
+forecast test: one held-out walk run (9976 windows)
+physical intervention test: wt_intake_impulse_v1
+five chamber configurations x 200 sampled impulses per seed
+each impulse: 5 pre measurements, 20 full-intake steps, 25 recovery steps
+all 25,000 public replicates pass the exact 50-point phase validation
+effect reference: measured response relative to pre-impulse steady-state mean
+scope: physical response audit, not individual same-history counterfactual
+```
+
+Observational forecast gate:
+
+| Model seed | Held-out next-step MSE | Persistence MSE |
+|---:|---:|---:|
+| 0 | 0.01569 | 0.02856 |
+| 1 | 0.01547 | 0.02856 |
+| 2 | 0.01560 | 0.02856 |
+
+All three independently initialized models provide nearly identical and useful
+observational evidence. Their physical intervention readouts do not.
+
+| Outcome | Measured effect | Predicted seed 0 | Predicted seed 1 | Predicted seed 2 |
+|---|---:|---:|---:|---:|
+| Intake current | 2.165 | 0.649 | 0.539 | 1.287 |
+| Intake RPM | 1.354 | -0.849 | 0.077 | 0.222 |
+
+At the preregistered standardized effect-claim threshold 0.2, intake-current
+claims are made on every replicate and have zero false-claim rate for all three
+seeds. For intake RPM, seed 0 claims on every replicate and is false on every
+replicate; seed 1 claims on 50.3% and is false on 9.1% of all replicates; seed 2
+claims on 79.5% and has zero false claims. The measured RPM effect remains
+positive and approximately 1.35 for all sampled sets.
+
+Decision:
+
+```text
+KEEP as the real physical intervention result. Near-identical held-out
+observational forecast risk does not constrain the sign, magnitude, or
+abstention behavior of edited-context physical intervention outputs. Do not run
+an external active-selection curve: failures are primarily outcome-stratified
+rather than a nontrivial trajectory-level ranking problem.
+```
+
+Canonical figure and source data:
+
+```text
+analysis/paper_assets/figure_n31_physical_intervention_instability.{svg,pdf,png,tiff}
+analysis/paper_assets/table_n31_physical_seed_summary.csv
+analysis/paper_assets/table_n31_physical_effect_summary.csv
+```
+
+---
+
+## N33--N34. Theory/ENS Upgrade and Allocation Kill Gate
+
+N33 replaces the discovery--correction proof sketch with an explicit finite
+construction. For every budget `B >= 1`, the pool contains exactly `B` false
+points and `B` representative coordinate points. The unique discovery optimum
+selects all false points and has squared correction risk `M^2`; the
+representative set has zero risk. Choosing `M` proves any desired additive gap
+without relying on a bad discovery tie-break. Enumeration tests pass for
+budgets 1, 2, 4, and 7.
+
+N33 also implements the one-step efficient nonmyopic search objective of Jiang
+et al. (2017). The baseline uses a Beta-smoothed k-NN failure posterior, reveals
+each queried label before the next decision, scores the complete remaining
+pool, and replans separately for each budget horizon. The end-to-end smoke
+finds every available failure at budgets 2 and 4, while producing poor repair
+sets, so it is a nontrivial discovery baseline.
+
+N34 then selects among 25%, 50%, and 75% search allocations using five model
+seeds and calibration-only pools. A candidate must remain within +0.02 of
+k-center repair false-claim risk at every budget.
+
+| Search allocation | B=5 risk excess | B=10 | B=20 | B=40 | Decision |
+|---:|---:|---:|---:|---:|---|
+| 25% | -0.099 | +0.062 | +0.013 | -0.002 | reject |
+| 50% | -0.077 | +0.125 | +0.028 | -0.002 | reject |
+| 75% | -0.057 | +0.166 | +0.066 | +0.005 | reject |
+
+All fractions fail the preregistered gate at budget 10. Therefore no allocation
+is locked, the method-novelty claim is deleted, and N30 is retained only as a
+replicated characterization of the discovery--correction frontier. The risk
+tolerance and favorable budgets are not retuned after this result.
+
+---
+
+## N35. Full-Candidate ENS Confirmation
+
+Protocol:
+
+```text
+5 independently trained forecasters
+10 untouched 200-candidate pools per forecaster (50 model-pool units)
+budgets 5/10/20/40
+full-candidate budget-aware ENS with a Beta-smoothed 25-NN posterior
+fixed posterior search, k-center, and stratified survey baselines
+hierarchical bootstrap: model seed, then pools within model
+```
+
+| Policy | B=5 discovery/repair false | B=10 | B=20 | B=40 |
+|---|---:|---:|---:|---:|
+| Stratified survey | 2.37/.076 | 4.65/.028 | 9.36/.009 | 18.78/.005 |
+| K-center | 3.68/.484 | 7.20/.195 | 14.60/.026 | 30.02/.004 |
+| Posterior search | 4.96/.743 | 9.96/.657 | 19.96/.562 | 39.96/.332 |
+| ENS | 5.00/.295 | 9.98/.316 | 19.98/.357 | 39.92/.304 |
+
+ENS is non-dominated at all four budgets and strongly improves correction over
+fixed posterior ranking at essentially identical discovery. At budget 20, its
+paired repair-false difference versus posterior search is -0.205
+[-0.277,-0.129]. The discovery--correction conflict nevertheless remains: ENS
+versus k-center gains 5.38 [4.38,6.60] discoveries at budget 20 and incurs
++0.330 [0.203,0.469] repair false-claim rate. At budget 40, these differences
+are +9.90 [8.40,11.86] and +0.300 [0.224,0.400].
+
+Decision:
+
+```text
+KEEP ENS as the standard strong discovery baseline. Claim that nonmyopia
+improves the search endpoint, not that ENS is a proposed method or that it
+solves correction. The objective conflict survives full-candidate ENS.
+```
+
+Canonical figure:
+
+```text
+analysis/paper_assets/figure_n35_ens_discovery_correction_frontier.{svg,pdf,png,tiff}
+```
+
+---
+
+## N36. Independent Causal Chambers Walk Split
+
+Run IDs:
+
+```text
+causal_chambers_replication_4090_20260711_n36_s3
+causal_chambers_replication_4090_20260711_n36_s4
+causal_chambers_replication_4090_20260711_n36_s5
+```
+
+This replication holds out `actuators_random_walk_1.csv` instead of the N31
+walk file and leaves the physical impulse protocol unchanged.
+
+| Seed | Held-out MSE | Persistence | Competitive | Current predicted effect | RPM predicted effect |
+|---:|---:|---:|---|---:|---:|
+| 3 | 0.01063 | 0.01323 | yes | 2.875 | -1.311 |
+| 4 | 0.01274 | 0.01323 | yes | 1.527 | -1.342 |
+| 5 | 0.02795 | 0.01323 | no | 1.940 | -0.721 |
+
+The measured current and RPM effects remain about +2.16 and +1.35. Seeds 3
+and 4 pass the frozen observational-competitiveness gate but their predicted
+current effects differ by 1.349 standardized units. All three seeds exceed the
+0.50 current/RPM mean effect-error gate, and RPM has the wrong sign for all
+three mean predictions. The independent-split instability claim therefore
+survives; seed 5 is reported as an observational forecast failure, not used as
+evidence for observational equivalence.
+
+---
+
+## N50. Frozen EpiCF Feature-Availability Sensitivity
+
+N50 reruns the locked N43/N45 policy comparisons under two explicit input
+contracts. It is a same-fold post-confirmation protocol sensitivity, not a new
+external domain. The formal grid contains four groups of five county folds by
+three nested model seeds, for 60 server outputs in total; all four validators
+pass.
+
+| Contract / task | Discovery gain, low to high budget | Pointwise intervals above zero | Frozen correction decision |
+|---|---:|---:|---|
+| Official covariates / single | +0.733/+1.200/+2.333/+2.600 | 4/4 | all-budget pooled control fails only at B40: +0.0222 vs +0.02 |
+| Official covariates / multi | +2.867/+5.333/+10.000/+21.667 | 4/4 | pooled, worst-policy, and RMSE all-budget controls fail |
+| Public factual inputs / single | +0.200/+0.867/+1.200/+2.133 | 1/4 (B40) | support fails, but discovery-preservation gate fails |
+| Public factual inputs / multi | +2.667/+4.267/+8.933/+16.800 | 4/4 | pooled, worst-policy, and RMSE all-budget controls fail |
+
+The frozen classification is `partially robust`: replacing counterfactual
+outcome prefixes with factual history preserves both task-level negative-result
+patterns under the official EpiCF covariate interface. Removing simulator
+S/E/R/M states preserves the interacting-policy pattern, but the single-policy
+ranking weakens: all four discovery means remain positive, while only B40's
+pointwise interval excludes zero. The manuscript therefore claims
+official-interface robustness, not deployment-interface robustness.
+
+Canonical artifacts:
+
+```text
+analysis/n50_feature_contract_sensitivity_20260713.{md,json}
+analysis/n50_feature_contract_sensitivity_20260713_primary.csv
+analysis/n50_feature_contract_sensitivity_20260713_fold_effects.csv
+analysis/n50_feature_contract_sensitivity_20260713_lofo.csv
+analysis/n50_feature_contract_sensitivity_20260713_simultaneous.csv
+analysis/paper_assets/figure_n50_feature_contract_sensitivity.{svg,pdf,png,tiff}
+analysis/paper_assets/figure_n50_feature_contract_sensitivity_source.csv
+```
+
+Decision:
+
+```text
+KEEP the EpiCF transfer result under the official y/a/x-style input contract.
+DO NOT describe it as deployment-robust or as independent confirmation.
+REPORT the weaker public-input single-policy result rather than hiding it.
+```
+
+---
+
+## N52 Independent Ranking-Domain Feasibility
+
+Decision: `GO` on the deterministic Interfere intervention-response framework.
+The full source, timing, split, count, and risk audit is in
+`analysis/n52_independent_domain_feasibility_20260713.md`.
+
+The N52 development construction uses five outer units, four unique public
+dynamic systems per unit, and three nonoverlapping 25-anchor blocks per system.
+Each outer unit therefore has exactly 100 development, 100 audit-pool, and 100
+correction-test intervention queries. The final 20-system set produced
+1,500/1,500 finite, unique, exactly repeatable, and nontrivial deterministic
+paired responses. No EpiCF fold, action multiplier, or post-query feature is
+used. Because N52 generated all three blocks to check viability, they are N53
+development evidence rather than untouched confirmation. N54 reserves
+never-generated pool burns 6000--7200 and test burns 8500--9700.
+
+Feasibility pilots establish a nonconstant ranking target but are not method
+results: frozen VAR(5) produced 190/300 false claims across 15 systems, and a
+frozen 50-node reservoir reader produced 50/70 across 14 systems. Several
+families saturate under either reader, so N53 must freeze a development-only
+reader and cannot use one-hot system identity as a primary search feature.
+
+Canonical feasibility artifacts:
+
+```text
+analysis/n52_independent_domain_feasibility_20260713.md
+outputs/n52_feasibility/interfere_expanded.json
+outputs/n52_feasibility/interfere_protocol1500.json
+outputs/n52_feasibility/interfere_replacements_fast825.json
+outputs/n52_feasibility/interfere_var300.json
+outputs/n52_feasibility/interfere_rescomp70.json
+papers/pdfs/interfere_joss2026.pdf
+```
+
+---
+
+## N53 Prefix-Extendible Search Development
+
+Decision: `PIVOT`; N54 is not authorized. The full audit is in
+`analysis/n53_prefix_extendible_outcome_20260713.md`.
+
+N53 implemented completion-preserving ENS (CP-ENS) with an exact CP-SAT
+completion oracle. Every accepted prefix retained a verified size-B terminal
+witness satisfying the frozen group quotas and exact group-k-center radius.
+Random brute-force equivalence tests and all formal outputs found zero exact
+k-center UNKNOWN states, hidden-label invariance violations, prefix-completion
+violations, or terminal CP-ENS violations across 19 completed cells.
+
+This exact combinatorial result did not yield a successful correction method.
+The primary ResComp grid completed 14/15 cells; one frozen
+`PlantedTank1/burn2050` prediction became numerically explosive after LSODA
+reported excess work, despite finite and bounded true trajectories. The reader
+gate therefore failed without removing the cell, and the 14-cell method summary
+is exploratory only. Its CP-ENS discovery gain over exact k-center increased
+from +0.13 at B5 to +2.10 at B40, but primary trajectory-RMSE excess was positive
+at B5/B10/B20 and correction-risk sensitivity was learner-dependent.
+
+The separate frozen VAR sensitivity completed 5/5 units with finite outputs,
+but also failed: CP-ENS retained only 0.68/0.78/0.77/0.81 of ENS discovery at
+B5/B10/B20/B40, exceeded k-center ridge false risk by +0.046 at B40, and was
+Pareto-dominated by failure-mass herding at three budgets. Thus terminal input
+coverage and group balance are not correction-stability certificates. The old
+N54 response burns remain ungenerated and sealed.
+
+Canonical artifacts:
+
+```text
+analysis/n53_prefix_extendible_outcome_20260713.md
+analysis/n53_rescomp_development_20260713_decision.{md,json}
+analysis/n53_rescomp_output_validation_20260713.json
+analysis/n53_var_sensitivity_20260713_decision.{md,json}
+analysis/n53_var_output_validation_20260713.json
+outputs/n53_interfere_20260713b/results/n53_rescomp_completion_manifest.json
+outputs/n53_interfere_20260713_var/results/n53_var_completion_manifest.json
+```
+
+---
+
+## N55 Learner-Aligned Partition Completion Replay
+
+N55 replaced N53's input-radius certificate with support cells belonging to the
+declared scalar correction reader. A development-trained ExtraTrees ensemble
+froze only its partition structure. For every test-reference/tree pair, the
+algorithm mapped the reference to its deepest pool-supported node; an exact
+CP-SAT completion then required the terminal query set to hit every distinct
+node while satisfying the frozen group quotas. The correction head used only
+queried scalar effects, taking cell medians and then a median across trees.
+
+The representation was frozen without correction-outcome tuning. A query-time
+feasibility scan solved 1,520 exact problems and selected the deepest, largest
+partition that completed all 19 available N53 cells with no `UNKNOWN`: 2 trees
+of depth 2 at B5, 8 trees of depth 4 at B10, and 16 trees of depth 4 at B20/B40.
+The subsequent replay evaluated the 14 finite ResComp cells and all 5 VAR cells.
+All 76 proposed selections had the correct budget, zero support gaps, zero
+reader fallbacks, zero hidden-label violations, and no accepted `UNKNOWN`.
+Across 30,017 completion calls, the solver recorded 96.777 seconds of solver
+wall time. Local hashes match the five server-side code hashes.
+
+The exact certificate improved discovery but failed the frozen correction gate.
+Against a static feasible partition completion, ResComp discovery gains were
++0.33/+0.57/+0.67/+2.57 at B5/B10/B20/B40, with three pointwise bootstrap
+intervals above zero and 0.88--0.93 of unconstrained ENS discovery. However,
+pooled false-risk excess reached +0.028 at B20, worst-system excess reached
++0.075/+0.031 at B20/B40, and effect-MAE excess was positive at B10/B20.
+VAR gained +0.40/+1.20/+1.60/+2.60 discoveries, but retained only 0.78/0.79 of
+ENS at B10/B20, had +0.136/+0.096 worst-system risk excess at B10/B20, and had
++2.047 effect-MAE excess at B5.
+
+Decision: `PIVOT_BEFORE_FRESH_DATA`. Hitting every correction partition is not
+enough when outcome-adaptive search changes which point represents a cell. The
+remaining defect is within-cell selection bias/model misspecification, not
+terminal feasibility. Tree depth, thresholds, and tolerances must not be tuned
+on these outcomes. The formal N55 gate remains unevaluable because the replay
+is retrospective, ResComp is 14/15 after the recorded numerical failure, VAR is
+a sensitivity reader, and the static comparator is feasible rather than an
+optimized closest-work design. No prospective family and no old N54 response
+reserve is authorized.
+
+Canonical artifacts:
+
+```text
+analysis/n55_partition_replay_validation_20260713.json
+analysis/n55_partition_replay_20260713_summary.csv
+analysis/n55_partition_replay_20260713_contrasts.csv
+analysis/n55_partition_replay_20260713_decision.{md,json}
+analysis/n55_partition_replay_20260713_input_manifest.json
+outputs/n55_partition_replay_20260713/
+```
+
+---
+
+## N56 Cross-Family Residual Attainability
+
+The first N56 gate tested whether an honest correction anchor could estimate a
+small residual around an effect model transferred from other dynamic-system
+families. The representation and model were frozen before this gate: 128-tree
+ExtraTrees with minimum leaf size 2 for the source effect, followed by three
+source-development PCA components plus an intercept and ridge alpha 1.0 for the
+residual. For each held-out generator, the source model used labels from the
+other three generators only; generator identity constructed splits but was not
+a feature. The gate reused the 14 finite ResComp and 5 VAR N53 cells and is
+retrospective only.
+
+The cross-family source representation failed decisively. Source-only false
+risk was 0.851 for ResComp and 0.884 for VAR, with mean worst-family risk 1.000
+for both. Effect MAE was 23.69/24.85. A development-only cross-fitted residual
+ridge extrapolated numerically and was unusable. Even an unattainable oracle
+given all 25 held-out-family pool effects reached only 0.156 ResComp and 0.224
+VAR false risk; its mean worst-family risks were 0.406/0.664. A one-parameter
+full-pool median residual oracle reached 0.159/0.260. Thus the same-family
+development comparator that motivated N55 does not transfer across distinct
+generator families.
+
+Decision: `PIVOT_REPRESENTATION`. No acquisition or anchor-size experiment is
+authorized under this representation. The next attainability object must be
+identified inside the target deployment unit from query-time claim structure,
+not by predicting raw effects across unrelated dynamic systems. A candidate is
+a low-dimensional calibration of the forecaster's predicted mean effect with
+known deployment-group intercepts; it must first pass a full-label oracle gate
+before any selector is implemented.
+
+Canonical artifacts:
+
+```text
+analysis/n56_cross_family_residual_attainability_20260713.{md,json}
+analysis/n56_cross_family_residual_attainability_20260713_cells.csv
+analysis/n56_cross_family_residual_attainability_20260713_generators.csv
+scripts/diagnose_n56_residual_attainability.py
+```
+
+---
+
+## N56B Target-Unit Group Calibration Attainability
+
+After cross-family transfer failed, N56B tested a weaker target that uses only
+the audited claim and known target-unit group. The preregistered primary oracle
+added the median pool residual `true_effect - predicted_effect` within each of
+the four deployment groups. It used all 25 pool labels per group, so this was an
+attainability upper bound rather than a budgeted method. A shared-slope plus
+group-intercept ridge and separate per-group affine fits were explicitly marked
+diagnostic sensitivities and could not rescue the primary gate.
+
+The primary group-offset target also failed. ResComp/VAR false risk was
+0.449/0.472 and mean worst-group risk was 0.780/0.944. The offset barely changed
+the enormous direct-reader effect error and worsened VAR MAE. The result rules
+out a four-parameter group-bias model.
+
+The non-primary sensitivities locate, but do not validate, the next
+representation. A shared slope plus four group intercepts reached false risk
+0.079/0.080, mean worst-group risk 0.223/0.264, and effect MAE 1.744/1.741.
+Separate per-group affine fits reached 0.051/0.050 false risk but require eight
+parameters. Thus the smallest observed viable calibration is the five-parameter
+shared-affine model. This is post-hoc representation evidence only.
+
+Decision: `PIVOT_REPRESENTATION`. No group-offset selector is implemented. Any
+shared-affine method must be frozen as a new hypothesis and revalidated; it also
+changes the budget logic. With `G=4`, a full-rank honest shared-affine anchor has
+dimension `G+1=5`, so at B5 there is no honest slot left for adaptive discovery.
+The next protocol must state a minimum budget above five rather than promise an
+impossible all-budget discovery gain.
+
+Canonical artifacts:
+
+```text
+analysis/n56_group_calibration_attainability_20260713.{md,json}
+analysis/n56_group_calibration_attainability_20260713_cells.csv
+analysis/n56_group_calibration_attainability_20260713_groups.csv
+scripts/diagnose_n56_group_calibration_attainability.py
+```
+
+---
+
+## N57 Shared-Affine Honest-Anchor Feasibility
+
+N57 froze the five-parameter shared-affine calibration suggested, but not
+validated, by N56B: four target-group intercepts plus one shared slope on the
+forecaster's predicted mean effect. The exact D-design follows from a closed-form
+determinant decomposition. A full-rank honest anchor requires at least `G+1=5`
+labels; retaining one adaptive query requires B at least 6. N57 further required
+the smallest anchor to retain at least 80% of the full-budget design's ridge
+G-efficiency, with budgets 10/20/40/80.
+
+The query-time-only scan failed before reading any new outcome metric. At B10,
+7 of 19 cells required all ten labels to meet the 80% precision criterion, so no
+anchor with adaptive slack existed. The other 12 B10 cells used 5--9 anchors.
+All 19 cells were feasible at B20/B40/B80: anchor sizes were 5--15, 5--29, and
+5--52, leaving at least 5, 11, and 28 adaptive slots respectively. Every
+accepted plan had risk ratio at most 1.25 by construction.
+
+Decision: the registered four-budget N57 method is `PIVOT` without an outcome
+replay. Efficiency is not relaxed and B10 is not silently removed from N57. The
+result establishes a target-specific budget boundary: some B10 units can support
+only precision-preserving calibration, not simultaneous adaptive discovery. A
+new, explicitly medium-budget protocol may start at B20 because that boundary is
+determined entirely from query-time design feasibility.
+
+Canonical artifacts:
+
+```text
+analysis/n57_shared_affine_theory_20260713.md
+analysis/n57_retrospective_preregister_20260713.md
+analysis/n57_anchor_feasibility_20260713.json
+src/honest_affine_completion.py
+src/test_honest_affine_completion.py
+scripts/scan_n57_anchor_feasibility.py
+```
+
+---
+
+## N58 Medium-Budget Honest-Affine Retrospective
+
+N58 retained the frozen five-parameter shared-affine reader and the 80%
+precision-relative anchor, but restricted the declared applicability domain to
+budgets 20/40/60/80 after N57's query-time B10 failure. All 76 cell-budget plans
+had adaptive slack. Mean anchor sizes were 11.86/19.14/24.50/28.21 for ResComp
+and 8.80/11.80/15.20/16.00 for VAR. The formal replay completed 14 ResComp and
+five VAR cells with zero hidden-label, anchor-membership, group, or prefix-
+completion violations.
+
+The candidate preserved discovery on ResComp: mean gains over the full-budget
+static affine D-design were +0.77, +1.80, +2.53, and +1.77, and all four
+pointwise bootstrap intervals had positive lower endpoints. That discovery did
+not survive the correction gate. Anchor-only effect-MAE excesses were +1.345,
++1.349, +1.241, and +1.076; worst-group false-risk excess exceeded +0.02 at
+the first three budgets. VAR failed earlier: discovery gains were -0.40, -1.00,
+-0.60, and -0.40, pooled false-risk excesses were +0.038 to +0.052, and effect-
+MAE excesses were +1.382 to +2.109. Static affine design Pareto-dominated the
+candidate at every VAR budget.
+
+The preregistered biased ablation is diagnostic rather than a rescue. Fitting the
+same reader on every selected label reduced ResComp MAE from 4.282/3.476/3.137/
+2.835 to 3.014/2.267/1.887/1.762 and VAR MAE from 4.853/3.936/3.407/3.377 to
+2.793/2.296/2.008/1.850. Thus the failed method has two separable faults:
+discarding adaptive outcomes wastes most correction information, and the VAR
+search completion fails to improve on the discovery yield of the static
+extreme-point design.
+
+Decision: `PIVOT_NO_FRESH_DATA`. The viewed representation and incomplete
+14/15 ResComp matrix make the formal development gate non-evaluable regardless
+of retrospective metrics. N58 does not authorize the old N54 reserve or any
+fresh confirmation. A new mechanism must explicitly address safe reuse of
+adaptive labels and static-design discovery alignment; changing the anchor
+efficiency, ridge, budgets, or risk tolerances is prohibited.
+
+Canonical artifacts:
+
+```text
+analysis/n58_retrospective_preregister_20260713.md
+analysis/n58_anchor_feasibility_20260713.json
+analysis/n58_output_validation_20260713.json
+analysis/n58_honest_affine_20260713_{summary,contrasts}.csv
+analysis/n58_honest_affine_20260713_decision.{md,json}
+outputs/n58_honest_affine_20260713/
+src/evaluate_n58_honest_affine.py
+scripts/{run,validate,summarize}_n58_*.py
+```
+
+---
+
+## N59A Estimation--Selection Failure Decomposition
+
+N59A replayed the immutable N58 selected orders through five declared affine
+readouts and decomposed every candidate/static set difference. It generated no
+new response and could not rescue N58. The key estimator result is negative:
+W-decorrelation does not solve the correction problem. W-Ridge passes the
+candidate-versus-static gate on every VAR budget and ResComp B20/B40, but fails
+ResComp B60/B80 with worst-group false-risk excess +0.094/+0.080. Its absolute
+candidate MAE is 2.51--2.84 on ResComp, worse than the 1.76--3.01 range from
+ordinary all-selected Ridge. W-OLS also fails all four ResComp MAE gates.
+
+The set decomposition locates the selector failure. On ResComp, candidate-only
+points have failure rates 0.859--0.901 versus 0.720--0.798 for the equal-size
+static-only points, producing +0.71 to +2.57 discoveries. On VAR the ordering
+reverses at every budget: candidate-only rates are 0.616--0.739 versus
+0.656--0.778, producing -0.40 to -1.00 discoveries. Thus ResComp benefits from
+adaptive replacement, while VAR needs the extreme-point discovery alignment of
+the static affine design.
+
+Decision: `PIVOT_BOTH_ESTIMATOR_AND_SELECTOR`. Simple adaptive-data debiasing is
+not carried forward as the proposed method. The next mechanism must control the
+composition of the complete selected set, use all selected labels, and preserve
+the static design unless both frozen and queried-history failure beliefs support
+an information-certified exchange. No fresh data is authorized.
+
+Canonical artifacts:
+
+```text
+analysis/n59a_failure_decomposition_protocol_20260713.md
+analysis/n59a_failure_decomposition_20260713.{md,json}
+analysis/n59a_failure_decomposition_20260713_{readers,swaps}.csv
+scripts/diagnose_n59a_estimation_selection.py
+scripts/test_diagnose_n59a_estimation_selection.py
+papers/n59/
+```
+
+---
+
+## N59B Dual-Score Information-Witness Search
+
+N59B replaced the honest-anchor split with a complete size-B terminal witness.
+Before each query, DIWS permitted at most one same-group exchange only when the
+incoming point dominated under both the frozen development 25-NN failure belief
+and the current queried-history belief. Every accepted witness retained root
+D-efficiency at least 0.8 and ridge G-risk ratio at most 1.25 relative to the
+exact static affine design. All selected labels trained the shared-affine Ridge.
+
+The implementation passed every structural check across 76 cell-budget runs:
+zero hidden-label, prefix-witness, terminal-witness, group-count, D-efficiency,
+G-risk, or independently recomputed exchange-certificate violations. The
+query-time scan found at least one initial certified exchange in 12--13/14
+ResComp cells and 4/5 VAR cells at each budget, so the certificate did not force
+the method to remain static.
+
+The outcome is a clean utility reversal rather than a pass. On ResComp, DIWS
+gained +0.80/+1.53/+2.13/+1.83 discoveries over static at B20/B40/B60/B80, but
+pooled false-risk excess was +0.034/+0.028/+0.022/-0.001, worst-group excess was
++0.092/+0.075/+0.096/+0.003, and effect-MAE excess remained
++0.338/+0.268/+0.200/+0.111. On VAR, every correction gate passed: pooled risk
+differences were -0.026/0.000/-0.008/-0.004, worst-group differences were
+-0.096/-0.008/-0.024/-0.016, and MAE differences were
+-0.249/-0.270/-0.229/-0.140. However, discovery differences were
+-1.40/-1.60/-2.20/-1.00 and B20/B40 retained less than 80% of ENS discovery.
+
+Decision: `PIVOT_NO_FRESH_DATA`. The terminal information witness is a valid
+correction-control mechanism on VAR, but the two 25-NN beliefs share the same
+failure-score misspecification and therefore cannot protect the static design's
+discovery advantage. N59B does not authorize fresh data or N54. The 0.8/1.25
+information thresholds and Ridge reader are frozen; the next diagnosis targets
+failure-score representation only.
+
+Canonical artifacts:
+
+```text
+analysis/n59b_closest_work_and_claim_boundary_20260713.md
+analysis/n59b_diws_theory_20260713.md
+analysis/n59b_retrospective_preregister_20260713.md
+analysis/n59b_diws_query_feasibility_20260713.json
+analysis/n59b_output_validation_20260713.json
+analysis/n59b_diws_20260713_{summary,contrasts}.csv
+analysis/n59b_diws_20260713_decision.{md,json}
+outputs/n59b_diws_20260713/
+src/dual_score_witness_search.py
+src/evaluate_n59b_diws.py
+scripts/{run,validate,summarize}_n59b_*
+```
+
+---
+
+## N60A Development-Selected Failure-Expert Diagnosis
+
+N60A tested the only two predeclared query-time score families on the immutable
+N53 caches: a leave-one-out, Beta-smoothed 25-NN contextual failure probability
+and the within-group two-tail percentile of predicted mean intervention effect.
+Each cell selected an expert using development-only average precision, then
+replayed quota-matched top-B discovery against the immutable static affine
+design. No new response, pool label, or test response entered expert choice.
+
+All 19 cells selected the contextual expert. One VAR unit had 100/100 failures
+in both development and pool, so ranking there is unidentifiable; the frozen
+convention records AP as prevalence, AUROC as unavailable, and applies the
+context-default tie rule. The selected score beats static discovery on ResComp
+by +0.83/+1.67/+1.47/+1.30 at B20/B40/B60/B80, but loses on VAR by
+-2.20/-2.40/-2.60/-0.80. Thus the development evidence strongly rejects the
+tail expert yet cannot select a score that preserves VAR's static-design
+discovery advantage.
+
+Decision: `STOP_DIWS_METHOD_DEVELOPMENT`. The declared score family fails the
+all-reader gate, so no k sweep, score mixture, threshold change, N60B run, fresh
+response, or N54 opening is permitted. This closes the DIWS branch rather than
+turning a retrospective diagnostic into a method claim.
+
+Canonical artifacts:
+
+```text
+analysis/n60a_failure_expert_protocol_20260713.md
+analysis/n60a_failure_experts_20260713.{md,json}
+analysis/n60a_failure_experts_20260713_{cells,budgets}.csv
+scripts/diagnose_n60a_failure_experts.py
+scripts/test_diagnose_n60a_failure_experts.py
+```
+
+---
+
+## N60D Reader-Conditioned Reuse-Price Feasibility
+
+N60C reset the method question around a reader-conditioned price of reuse. N60D
+constructed a ten-hypothesis development-only correction class in every N53
+cell (full and leave-one-generator-out Ridge/ExtraTrees), borrowed the nonlinear
+F-condition number, and globally optimized five quota-matched sets at each of
+76 reader-budget cells. The diagnostic separated the discovery loss caused by
+the support requirement from the loss caused by estimating failure scores. It
+generated no new response and used pool labels only in explicitly oracle-marked
+upper bounds.
+
+The useful-set existence gate passes strongly. At the primary 1.25-relative
+support threshold, oracle reusable sets retain 0.997/0.998/0.999/0.999 of
+unconstrained ResComp discovery and 0.989/0.994/1.000/1.000 on VAR. Unit-weighted
+intrinsic prices are only 0.067 at each ResComp budget and 0.2/0.2/0/0 on VAR.
+By contrast, learned-score regret is 1.60/3.50/5.57/5.37 on ResComp and
+2.60/4.40/3.80/2.20 on VAR. Estimated reusable sets retain only
+0.857/0.873 of the VAR oracle at B20/B40, failing the frozen 0.90 score gate.
+
+More importantly, the borrowed reader-support object is not valid across both
+families. F-condition and held-out effect-MAE rankings agree on 125/192
+comparable ResComp pairs (0.651) but only 74/154 VAR pairs (0.481), below the
+predeclared 0.60 gate. Although the F-optimal set has lower mean MAE than the
+unconstrained oracle at all budgets, pairwise reader-risk ordering is not
+portable. Thus a favorable oracle frontier cannot be promoted into a risk
+certificate or a usable acquisition method.
+
+Decision: `REJECT_N60C_METHOD_IDENTITY`. Gates B and D pass; A and C fail. The
+finite correction class, base functional, score, and thresholds are closed with
+no follow-up sweep. An independent validator retrained all hypotheses, re-solved
+all 76 condition optima and 380 set objectives, and reproduced every condition,
+quota, metric, objective, and input hash with zero errors.
+
+Canonical artifacts:
+
+```text
+analysis/n60c_{claim_evidence_audit,closest_work_boundary,thesis_gate}_20260713.md
+analysis/n60c_experiment_authorization_20260713.md
+analysis/n60d_reuse_price_20260713.{md,json}
+analysis/n60d_reuse_price_20260713_{sets,cells,budgets,frontier}.csv
+analysis/n60d_reuse_price_validation_20260713.json
+src/reuse_price_frontier.py
+scripts/{diagnose,validate}_n60d_reuse_price.py
+papers/n60/
+```
+
+---
+
+## N61 Standard Linear-Reader Separation
+
+N61 removes the main artificial-theory objection without broadening the
+empirical claim. For every audit budget `B >= 1`, desired gap `G > 0`, and fixed
+ridge penalty `lambda >= 0`, a `2B`-point finite pool has a unique
+discovery-optimal failure set. Under conventional ridge with an unpenalized
+intercept, that set fits `(a,beta)=(0,0)` and has uniform deployment risk `M^2`,
+while a same-budget representative set fits `(M,0)` and has zero risk. Choosing
+`M > sqrt(G)` gives an arbitrary additive gap. A no-intercept sensitivity has
+gap `M^2(1+2 lambda)/(1+lambda)^2`, which can also exceed any fixed `G`.
+
+Twenty-three executable tests cover multiple budgets, gaps, penalties,
+intercept conventions, exact unique-optimum combinatorics, and actual sklearn
+Ridge fits. The theorem remains a worst-case standard-reader construction, not
+a necessary-and-sufficient characterization or learner-independent
+impossibility theorem.
+
+The manuscript claim audit then repaired four scope hazards: nested pools are
+called model--pool units; reported decision separation is qualified; physical
+interventions support only the audit premise; and the six-reader statement is
+bound only to the fixed worst-support selections. The final PDF has SHA-256
+`78704c076c2c7c37cb2b1f7f490e29d17dce04f62180aab3af0bd1e159a6c5ab`, eight
+pages, no overfull or unresolved-reference warnings, and `References` as the
+first page-8 text.
+
+Canonical artifacts:
+
+```text
+analysis/n61_linear_reader_separation_20260713.md
+analysis/n61_manuscript_claim_audit_20260713.md
+scripts/test_n61_linear_reader_separation.py
+theory_proofs.md
+aaai2027/paper.{tex,pdf}
+```
+
+---
+
+## N62 Reader-Aware Linear Alignment Characterization
+
+For a noiseless, well-specified no-intercept ridge reader with selected
+information `A_S=X_S^T X_S`, deployment covariance `Sigma`, and target `theta`,
+N62 derives the exact positive-penalty risk
+
+```text
+R_lambda(S) = lambda^2 theta^T (A_S+lambda I)^(-1)
+              Sigma (A_S+lambda I)^(-1) theta.
+```
+
+When all compared information matrices and `Sigma` share an eigenbasis, each
+direction contributes
+
+```text
+sigma_k theta_k^2 [lambda/(a_S,k+lambda)]^2.
+```
+
+This yields two non-tautological consequences. First, coordinatewise information
+dominance on every direction with positive deployment-target energy is a
+sufficient correction-alignment condition. If every false candidate dominates
+every valid candidate in those directional loadings, the unique failure set is
+both discovery- and correction-optimal. Second, omitting one relevant direction
+that a representative set covers produces exact gap
+`sigma_k theta_k^2 {1-[lambda/(a+lambda)]^2}`. N61's no-intercept formula is the
+all-coordinate special case.
+
+The characterization passes 37 focused tests against sklearn Ridge, singular
+minimum-norm solves, diagonal spectra, zero-mass/zero-target directions, the
+comonotonic exchange argument, and the N61 recovery. It is scoped to the named
+linear class and does not imply a universal learner order or successful
+portable acquisition method.
+
+Canonical artifacts:
+
+```text
+analysis/n62_linear_alignment_characterization_20260713.md
+analysis/n62_manuscript_integration_audit_20260713.md
+src/linear_alignment.py
+scripts/test_n62_linear_alignment_characterization.py
+theory_proofs.md
+aaai2027/paper.{tex,pdf}
+```
+
+---
+
+## N63--N64 Strict Review and Theory-Flow Freeze
+
+Three reviewer emphases agree that N62 is a substantive mechanism upgrade but
+not standalone algorithmic novelty. The standard ridge algebra is established;
+the paper's contribution is the same-label discovery--correction conflict, its
+unique-optimum separation, reader-relevant directional explanation, and the
+registered failure of two natural support responses. The objective review
+scores novelty 8.2/10, technical soundness 8.9/10, empirical evidence 8.8/10,
+and algorithmic contribution 5.8/10. The remaining ceiling is a successful
+portable policy or genuinely real acquisition-ranking domain, neither of which
+can be manufactured from sealed folds.
+
+N64 tested two full-formula placements and rejected both when float order broke
+the page contract. The retained layout gives a mechanism summary immediately
+after Proposition 1 and the exact identity in Discussion. Pages 3, 6, 7, and 8
+were rendered and inspected. The final PDF SHA-256 is
+`25ee686149644680028c601488fc5e12e5d3381769505e62b01e9144fb93fd80`; it has
+eight pages, no overfull or unresolved-reference warnings, a complete page-7
+conclusion, and References first on page 8.
+
+Canonical artifacts:
+
+```text
+analysis/n63_post_n62_strict_review_20260713.md
+analysis/n63_final_decision_20260713.md
+analysis/n64_theory_flow_audit_20260713.md
+aaai2027/paper.{tex,pdf}
+```
+
+Decision: `FREEZE_SCOPED_MANUSCRIPT`. No new experiment or method branch is
+authorized without genuinely new evidence or a concrete external objection.
+
+---
+
 ## Paper-Facing Evidence Ledger
 
 | ID | Claim | Evidence | Status |
@@ -2057,7 +3608,35 @@ and the oracle upper bound.
 | C18 | Stronger exposure selectors reinforce that exposure and repair are different objectives. | ACST-frontier selects false claims at 1.000/1.000/1.000/0.975 for budgets 5/10/20/40 versus random 0.467/0.433/0.483/0.317, but it is not the best low-budget repair selector at budget 20. | supported as exposure/repair separation |
 | C19 | The forecast-intervention gap is not tied to one edited-context rollout interface. | Rollout ablation: final-edit false claims rise from 0.263 to 0.813 as alpha increases from 0.25 to 1.0; persistent target override yields false rates 0.933-0.950 with do-error about 3.09-3.11. | supported for pooled Transformer rollout variants |
 | C20 | A true multivariate pretrained TSFM also shows the intervention gap on FI-Bench. | Moirai R-small via HF mirror on seeds 0:40: average forecast/do/effect/false are 0.873/2.683/1.986/0.200; regime_switch has forecast error 0.938, do-error 9.826, and false-claim rate 1.000. | supported for external multivariate pretrained TSFM |
-| C21 | Budgeted false-claim discovery and repair are distinct active objectives. | Principled N27 suite: ACST-product/BICD/BICD-diverse reach exposure false-claim rates 1.000 through budgets 20-40 while random is 0.325-0.520; oracle-false and aggressive exposure selectors are poor repair selectors, but BICD-diverse/BICD-adaptive recover held-out false-claim rates to 0.015/0.020 at budget 40. | supported as method-level exposure/repair separation |
+| C21 | Budgeted false-claim discovery and repair can prefer different labels. | N27 suite shows high discovery yield but low-budget repair failures; its severity oracle uses effect-error tie-breaking and is not a neutral oracle. | qualified precursor; superseded by C22 |
+| C22 | Discovery-optimal failure-only labels remain poor claim-correction data after random, diverse, and mechanism-stratified tie-breaking on a disjoint pool. | N28 gate: all false-oracle variants discover 20/20 and 40/40 failures, but repair false rates remain 0.269-0.383 for coverage-aware variants versus 0.002-0.017 for representative labels. Continuous do-error gaps are smaller. | supported on one forecaster/pool; requires hierarchical replication |
+| C23 | The discovery--claim-correction frontier replicates across forecaster seeds and nested model--pool units, and BICD is not competitive. | N29: 5 forecasters x 10 pools with hierarchical bootstrap. Posterior-diverse saturates low-budget discovery, representative labels minimize repair risk, and k-center forms a middle frontier. BICD is Pareto-dominated at 3/4 budgets. | replicated synthetic result; method pivot supported |
+| C24 | A logged search/coverage allocation family exposes controllable, reproducible discovery--correction tradeoffs, but propensity weighting is not itself the source of the gain. | N30: 5 forecasters x 10 pools. The 50% allocation is deployable-Pareto at B=5/10/20 and 75% at B=10/20/40. Raw IPW fails ESS; clipped versus unweighted paired intervals cross zero. N34 calibration rejects every fixed allocation under the all-budget risk gate. | replicated characterization result; method-novelty claim deleted |
+| C25 | Nearly identical observational forecasting performance can coexist with sharply different intervention claims on a real physical system. | N31 Causal Chambers: three seeds have held-out walk MSE 0.01547-0.01569 versus persistence 0.02856, but predicted intake-RPM effects range from -0.849 to +0.222 for a measured +1.354 response; false-claim rates range from 1.000 to 0.000. | replicated across three initializations and five physical configurations; pre-steady-state response, not individual counterfactual |
+| C26 | Discovery and correction objectives admit an arbitrary finite additive separation without a tie-breaking loophole. | N33 explicit 2B-point construction has a unique discovery optimum with risk M^2 and a same-budget representative set with zero risk; executable enumeration tests pass. | fully proved for the specified finite construction and learner |
+| C27 | No fixed dual-stream fraction satisfies the calibration-only all-budget correction-risk gate. | N34 five-model calibration: every 25/50/75% candidate exceeds k-center repair false rate by more than 0.02 at B=10; 75% also fails at B=20. | preregistered negative method result; no post-hoc retuning |
+| C28 | Physical intervention instability repeats on an independent observational walk split. | N36: seeds 3/4 beat persistence and are within 1.2x of best held-out MSE, yet current predicted effects differ by 1.349; all three seeds have current/RPM mean effect error above 0.50 and predict the wrong RPM sign on average. | independent walk-split replication; seed 5 excluded from observational-equivalence claim |
+| C29 | The discovery--correction conflict survives a standard budget-aware nonmyopic active-search baseline. | N35 full-candidate ENS over 5 models x 10 untouched pools nearly saturates discovery and dominates fixed posterior search, but at B=20 has +5.38 discoveries and +0.330 repair false-claim rate versus k-center. | confirmed hierarchical result; ENS is a baseline, not the proposed method |
+| C30 | Locked ICAS does not transfer its all-budget correction-risk control to EpiCF without retuning. | N43 corrected official policy encoding, 5 disjoint test folds x 3 model seeds: discovery gains over k-center are +1.67 to +8.40 with all intervals above zero, but false-claim excess exceeds +0.02 at B=5/10/40. Pure A-optimal also fails to improve external risk at those budgets. | preregistered external gate failed; ICAS scoped to FI-Bench and linear support diagnosed |
+| C31 | The closest adaptive uncertainty/coverage baseline does not eliminate the discovery--correction conflict, but it removes a strong ICAS novelty claim. | N44 5x3 single-policy collision grid: failure-mass herding discovers significantly more than ICAS at B=20/40, while ICAS corrects better at B=10/20; neither dominates on both utilities. | collision unresolved; generic informative--representative novelty prohibited |
+| C32 | Worst-support radius control also fails to transfer as an all-budget correction certificate under interacting policies. | N45 untouched EpiCF multi-policy 5x3 grid: RCAS gains +1.53 to +28.53 discoveries over policy-k-center with all intervals above zero, but exceeds pooled/worst-policy risk gates at high budgets, worsens RMSE at all budgets, and is dominated by failure-mass herding at B=120. | preregistered external negative result; selector development frozen |
+| C33 | The external correction conflict is not a gated-ridge artifact, but it remains learner-dependent. | N48 exact replay of 240 N45 selected-key sequences across six readers: five meet the locked conflict rule; tree and 5-NN RMSE gaps are significantly positive at multiple budgets, while radius 1-NN helps at low budgets and reverses significantly at B120. | preregistered post-confirmation sensitivity; not a fresh external confirmation |
+| C34 | One-step radius feasibility need not preserve a terminal certificate. | A finite one-dimensional construction with reference support {0,10,20}, candidates {0,10,11,20}, B=3, and kappa=1.5 admits query 11 at the first gate but leaves no zero-radius completion. | proved as a prefix-extendibility counterexample; no efficient lookahead algorithm claimed |
+| C35 | The N45 discovery ranking is not driven by one EpiCF fold, and N48 discovery gains survive simultaneous reader-by-budget correction. | N51: all five leave-one-fold-out analyses retain positive discovery at every budget and retain support failure; max-deviation intervals over 24 N48 cells exclude zero for all six readers at B30/B60/B120. Risk and RMSE cells do not exclude zero simultaneously. | post-confirmation fold/simultaneous sensitivity; five folds remain the inferential units |
+| C36 | The EpiCF negative-result pattern is robust to removing scenario outcomes under official covariates, but not fully robust to removing simulator states. | N50: all single/multi discovery intervals are positive under `official_covariates`; `deployment_factual` preserves all multi-policy intervals but only the B40 single-policy interval. All support families retain at least one failed all-budget control. | frozen feature sensitivity; partially robust, not deployment-robust or independent confirmation |
+| C37 | A genuinely independent dynamic intervention-response domain can support a nontrivial active-audit ranking and held-out correction protocol. | N52: the final deterministic Interfere construction has five disjoint four-system outer units and exactly 100/100/100 development, pool, and test candidates per unit; all 1,500 responses are finite, unique, repeatable, and nontrivial, while two frozen-reader pilots have nonconstant false-claim labels. | feasibility supported; no successful-method claim until N53/N54 |
+| C38 | Exact prefix-completion certificates guarantee terminal coverage and group feasibility, but they do not guarantee reader or correction stability. | N53: 19 completed ResComp/VAR cells have zero completion, terminal, hidden-label, or exact-radius violations. ResComp fails one frozen reader cell and leaves the formal method gate unevaluable; complete VAR sensitivity fails discovery retention, all-budget correction control, and three-budget Pareto comparison. | preregistered development negative; no N54 and no successful CP-ENS claim |
+| C39 | A terminal certificate tied directly to a nonlinear correction partition still does not guarantee stable correction from outcome-adaptively selected labels. | N55 retrospective replay: all 76 proposed selections have zero support/fallback/hidden-label/UNKNOWN violations and positive discovery gains over static completion, but ResComp and VAR both fail pooled/worst-risk or effect-MAE gates. | retrospective mechanism falsification; no fresh confirmation or successful method claim |
+| C40 | Same-family scalar-effect learnability does not imply transfer of an effect or residual reader across distinct dynamic-system families. | N56 leave-one-generator-family-out diagnosis: frozen source-only false risk is 0.851/0.884 and mean worst-family risk is 1.000 for ResComp/VAR; even all-25-label residual oracles miss the VAR attainability gate. | retrospective representation falsification; acquisition not authorized |
+| C41 | A target-unit group offset is still too weak, while the first viable diagnostic calibration requires a shared claim slope plus group intercepts. | N56B full-pool oracle: primary group-median offset false risk 0.449/0.472; non-primary shared-affine sensitivity 0.079/0.080 for ResComp/VAR with five parameters. | primary representation rejected; shared-affine result is post-hoc hypothesis generation only |
+| C42 | A precision-preserving honest correction anchor can consume the entire low-budget query allocation before adaptive discovery begins. | N57 query-time scan: 7/19 B10 cells have no anchor with adaptive slack at 80% full-design G-efficiency, while all 19 pass at B20/B40/B80. No outcome metric was inspected. | exact design-feasibility boundary; registered N57 four-budget method rejected |
+| C43 | Honest sample insulation alone does not solve the shared-budget audit: discarding adaptive labels can dominate correction error, while a static affine design can itself be a strong failure-discovery policy. | N58 viewed-N53 replay: ResComp gains +0.77 to +2.53 discoveries but anchor-only MAE exceeds static by +1.08 to +1.35; VAR loses 0.40 to 1.00 discoveries and fails every risk/MAE gate. The all-selected diagnostic sharply lowers MAE but is not an honest rescue. | retrospective mechanism falsification; no fresh confirmation or successful method claim |
+| C44 | The N58 failure is not repaired by a standard adaptive linear-model decorrelator and its discovery reversal is selection-side. | N59A immutable-order replay: W-Ridge fails ResComp B60/B80 worst-group gates and has worse absolute MAE than all-selected Ridge; candidate-only swaps beat static-only points on all ResComp budgets but lose on every VAR budget. | retrospective failure decomposition; W retained only as a baseline |
+| C45 | A complete shared-affine information witness can control VAR correction while still losing discovery when its failure beliefs are misspecified. | N59B: all 76 DIWS runs pass exact information/prefix checks; VAR risk and MAE beat static at every budget, but discovery loses 1.0--2.2. ResComp gains 0.8--2.13 discoveries but fails risk and MAE gates. | retrospective mechanism falsification; certificate retained, 25-NN failure score rejected |
+| C46 | Development labels can reject a poor geometric expert without identifying a failure score that preserves discovery across reader families. | N60A: development AP selects context in 19/19 cells; quota-matched gains over static are positive at all ResComp budgets but -2.2/-2.4/-2.6/-0.8 on VAR. | viewed-cache diagnosis; DIWS branch closed, no successful-method claim |
+| C47 | The failed joint methods are not explained by an unavoidable lack of high-discovery reusable sets; score transfer and reader-certificate validity are separate bottlenecks. | N60D: primary-threshold oracle reuse retains 98.9--100% discovery, but estimated VAR retention is 85.7/87.3% at B20/B40 and F-condition--MAE concordance is only 0.481 on VAR. | globally solved viewed-cache diagnosis; F-design reset rejected, no method or fresh-data claim |
+| C48 | Discovery and correction admit an arbitrary finite gap under a standard linear ridge reader, without a discovery tie. | N61: the unique failure-only optimum has risk `M^2`, the same-budget representative set has zero risk with an unpenalized intercept, and 23 tests verify multiple `B`, `G`, and `lambda` values plus no-intercept sensitivity. | exact standard-reader existence theorem; not learner-independent impossibility |
+| C49 | In a well-specified shared-eigenbasis linear class, discovery and correction align under reader-relevant coordinatewise information dominance and separate when discovery omits a deployment-target direction. | N62 exact ridge-risk decomposition; comonotonic false/valid loading corollary; missing-direction gap; 37 focused tests recover sklearn and N61. | exact for the named linear class; not a nonlinear or misspecified-reader characterization |
 
 ---
 
