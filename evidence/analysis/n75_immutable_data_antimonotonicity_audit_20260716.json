@@ -1,0 +1,32 @@
+{
+  "checks": {
+    "collision_and_scope_language_remains_locked": true,
+    "formal_outputs_contain_no_random_paths_or_fresh_labels": true,
+    "formal_status_and_twelve_gates_pass": true,
+    "free_disposal_rows_are_nonincreasing": true,
+    "frozen_ridge_geometry_and_1_to_34_reconstruct": true,
+    "general_family_reconstructs_exactly": true,
+    "preregistration_predates_formal_outputs": true,
+    "three_primary_pdf_hashes_close": true,
+    "twelve_general_rows_and_csv_close": true
+  },
+  "formal_output_sha256": {
+    "n75_immutable_data_antimonotonicity_20260716.csv": "135DAB8507F86E81FE95A9890200672DE5C769656A2D3BC73F688AC3BE3078A4",
+    "n75_immutable_data_antimonotonicity_20260716.json": "C67F935E409CA377798D91B75DAA597C3DECCAA323DAE935A4A088896B4A6AA8"
+  },
+  "formal_status": "PASS_N75_IMMUTABLE_DATA_ANTIMONOTONICITY",
+  "literature_pdf_sha256": {
+    "agrawal_et_al_2023_offline_online_bai.pdf": "69DD411B622820B687B82231CAF640748A2899EE9B9805C07DE96EB1316A95DB",
+    "min_et_al_2021_more_data_robust_models.pdf": "3465E0E1CA538309C0004A0F01FA4B8328D0FE542205D8849CEC4714C99F9C85",
+    "yang_et_al_2025_biased_offline_bai.pdf": "DDBF775077E3D6F658F7F2D1E8A99B0B77E5EBFCFB660305E264F88F0E02F669"
+  },
+  "reconstructed": {
+    "left_component_right": 0.014987023513076306,
+    "ridge_after": 34,
+    "ridge_before": 1,
+    "ridge_increase": 33,
+    "right_component_left": 0.9720403353533968
+  },
+  "schema_version": 1,
+  "status": "PASS_N75_IMMUTABLE_DATA_ANTIMONOTONICITY_AUDIT"
+}

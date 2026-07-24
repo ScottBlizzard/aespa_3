@@ -1,0 +1,803 @@
+\documentclass[letterpaper]{article}
+\usepackage[submission]{aaai2027}
+\usepackage[hyphens]{url}
+\usepackage{graphicx}
+\usepackage{natbib}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{microtype}
+\urlstyle{rm}
+\def\UrlFont{\rm}
+\frenchspacing
+\raggedbottom
+\setlength{\pdfpagewidth}{8.5in}
+\setlength{\pdfpageheight}{11in}
+\makeatletter
+\setlength{\@fptop}{0pt}
+\setlength{\@dblfptop}{0pt}
+\makeatother
+\pdfinfo{/TemplateVersion (2027.1)}
+\setcounter{secnumdepth}{0}
+
+\newtheorem{definition}{Definition}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}{Proposition}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\R}{\mathcal{R}}
+\newcommand{\Q}{\mathcal{Q}}
+\newcommand{\Iviab}{I_{\mathrm{viab}}}
+\newcommand{\Iord}{I_{\mathrm{ord}}}
+\newcommand{\TKL}{T_{\mathrm{KL}}}
+\newcommand{\AZ}{A_{\mathbb Z}}
+\newcommand{\E}{\mathbb{E}}
+\newcommand{\Prob}{\mathbb{P}}
+
+\title{When an Informative Record Delays Release:
+Free-Disposal Failure under Mandatory Reuse}
+
+\author{Anonymous Submission}
+\affiliations{Paper ID withheld for double-blind review.}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Trusted observations are normally freely disposable: after adding one, a
+learner can ignore it and repeat the old plan.  We study a coupled response that
+contains diagnostic evidence and a paired correction that must train a
+predeclared downstream model, called the reader; mandatory reuse forbids
+post-response deletion or reweighting.  We characterize free disposal by
+dominance nesting of attainable release profiles; policy lifting certifies this
+property, split use preserves it, and mandatory reuse can destroy it.  In a
+bounded paired family, reader-viable information gives the exact
+fixed-confidence characteristic time and a $2.78\times$ inflation.  More
+sharply, one immutable record with unchanged positive diagnostic information
+raises optimal expected future queries from at most $1.21$ to at least $4$,
+while a strongly convex reader family realizes any prescribed count increase.
+Reader-safe mixtures can be disconnected, so retained counts and evidence
+jointly choose the fastest component.  Ledger-conditioned KL completion prices
+both burdens through monotone convex feasibility and bounded-overhead integer
+rounding; certified component persistence then recovers conditional first-order
+achievability.  Locked finite studies give $0/54{,}000$ safe
+releases under balanced oracle averaging and $108{,}000/108{,}000$ under
+certified persistence.
+\end{abstract}
+
+\section{Introduction}
+
+Free disposal is the monotonicity behind the usual value of trusted data:
+after adding an observation, the learner can ignore it and replay its previous
+continuation.  Classical designs therefore value experiments by diagnostic
+information~\cite{chernoff1959sequential,naghshvar2013active}, and offline
+best-arm identification uses trusted counts to reduce future sampling
+\cite{agrawal2023offline}; potentially biased history may instead be ignored
+\cite{yang2025biased}.  If this replay option disappears, more information need
+not mean less work, so diagnostic information alone no longer orders
+fixed-confidence release time.
+
+The replay option disappears when one query creates two inseparable
+obligations.  Every record in our setting contains a diagnostic field for
+identification and a paired correction field that must train a predeclared
+downstream reader.  The diagnostic field can be fully informative while the
+correction moves the reader away from its deployment target.  If neither field
+may be deleted or reweighted after the response is observed, a useful record
+can increase the work left for a joint release.
+
+We call this contract \emph{mandatory paired-response reuse}.  It is narrower
+than downstream-aware acquisition, which targets predictions or decisions
+\cite{bickfordsmith2023prediction,connolly2023task,wan2026decision}, and
+different from controlled sensing or safe active learning, which constrain
+actions or allocations~\cite{nitinawarat2014controlled,carlsson2024pure,
+das2026learning,camilleri2022safety}.  It also differs from exogenous
+observation costs~\cite{kanarios2024cost,wang2026multiple}.  Here the same
+realized record must enter both systems, so its future burden depends on the
+retained ledger, the release boundary, and the reader component.
+
+Our main result is a loss of free disposal under this contract.  An immutable
+record with the same positive diagnostic information as every other record can
+raise required additional records by any prescribed integer amount.  In one
+fixed-confidence instance, ex-ante optimal expected future queries increase
+from at most $1.209945$ to at least $4$.  The post-record bound holds for every
+diagnostic outcome, without corrupted or less informative data.
+
+The analysis follows one causal chain.  An attainable-profile theorem first
+characterizes free disposal for every monotone release objective, with policy
+lifting as an operational certificate.  Viable information then prices the
+lost lift exactly: a stopped lower bound and matching test give a
+$2.78\times$ characteristic-time inflation.  Finally, strong convexity does
+not prevent disconnected reader-safe mixtures whose global oracles average to
+an unsafe design.
+
+This geometry makes finite history select the release component.  Our
+ledger-conditioned completion envelope is a monotone feasibility threshold:
+convex components are solved by bisection, finite unions componentwise, and
+robust solutions admit bounded-overhead integer blocks.  Caching its choice
+yields an exponentially correct, terminating, release-safe, and conditionally
+first-order block test under a ledger-measurable certificate.  Locked finite
+studies audit each link rather than substitute simulation for proof.
+
+Together, the contributions are an exact structural characterization, an exact
+asymptotic price, an unbounded free-disposal reversal, and a computable
+completion-aware recovery method for the same complete-record contract.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure_forced_vs_split_contract.pdf}
+\caption{\textbf{Mandatory reuse is a data-flow contract.}
+\textbf{a,} Mandatory reuse sends each atomic record's $X$ to the identifier and
+paired $Z$ to the predeclared reader; the append-only ledger and joint terminal
+criterion forbid outcome-dependent deletion or reweighting.  \textbf{b,}
+Counterfactual split use preserves the record but gates $Z$ after response.  It
+weakly dominates by policy-class inclusion but is not allowed here.}
+\label{fig:contract}
+\end{figure*}
+
+\section{Related Work}
+
+\noindent The closest literatures constrain different objects.  We compare
+whether the restriction acts on an action, a price, an answer set, or the
+retained response itself; this ownership boundary is summarized in
+Table~\ref{tab:positioning}.
+
+\paragraph{Information allocation, constraints, and persistence.}
+Classical sequential design and fixed-confidence identification optimize
+action-dependent information~\cite{chernoff1959sequential,
+naghshvar2013active,garivier2016optimal}.  Controlled sensing and safe
+exploration constrain actions, allocations, or reachable states
+\cite{nitinawarat2014controlled,camilleri2022safety,carlsson2024pure,
+das2026learning,turchetta2016safe}.  Sticky rules stabilize one of several
+correct answers~\cite{degenne2019pure,poiani2026nonasymptotic,
+poiani2026infinite}.  Here the declaration is unique: the fitted reader
+disconnects its safe allocation domain, and ledger history selects the
+component.
+
+\paragraph{Trusted history and free disposal.}
+Trusted offline counts can reduce future best-arm samples
+\cite{agrawal2023offline}, whereas possibly biased history may be discounted or
+discarded~\cite{yang2025biased}.  Both settings preserve the option to ignore
+an old record.  Our record is trusted and equally informative; free disposal
+fails only because its paired correction must remain in the declared reader.
+
+\paragraph{Endogenous release cost.}
+Cost-aware identification assigns exogenous observation prices
+\cite{kanarios2024cost,wang2026multiple}; mixture-proportion work supplies the
+minimum-mixture coefficient used in our transition term
+\cite{blanchard2010novelty,zhu2023mixture}.  Downstream acquisition and sample
+reuse instead target predictions, treatment effects, or decisions
+\cite{bickfordsmith2023prediction,connolly2023task,wan2026decision,
+nie2018adaptive,tomanek2011inspecting,vantulder2022reusability}.  Mandatory
+reuse instead makes release burden depend on retained counts, evidence
+boundary, and reader component.
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{The restriction in mandatory reuse is ledger endogenous.}
+The last column records how the constrained terminal system treats a retained
+observation; ``--'' means retained history is not the object.}
+\label{tab:positioning}
+\begin{tabular}{@{}lll@{}}
+\toprule
+Setting & Restriction source & Retained record\\
+\midrule
+Offline BAI & trusted/biased history & may ignore\\
+Safe sensing & action or state & --\\
+Cost-aware BAI & exogenous price & may ignore\\
+Sticky BAI & correct-answer set & --\\
+Mandatory reuse & fitted reader + ledger & must train reader\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Problem Formulation}
+
+\paragraph{Operational contract.}
+Let $\theta$ be a latent environment and let $A_t$ be chosen predictably from a
+finite action set.  Query $t$ returns one atomic record
+$R_t=(\mathrm{id}_t,A_t,X_t,Z_t)$, where $X_t$ is diagnostic and $Z_t$ is a
+correction field.  Records have unique identifiers and enter an append-only
+ledger.  The identifier may use the complete transcript, while a reader
+training rule is declared before sampling and consumes every admitted $Z_t$.
+Neither inclusion nor weight may depend on an observed $X_t$ or $Z_t$.
+
+\begin{definition}[Complete paired-response reuse]
+A policy satisfies mandatory paired-response reuse if actions are predictable,
+every complete atomic response enters a common ledger, a predeclared reader
+consumes every correction field without outcome-dependent deletion or
+reweighting, and one stopping decision jointly releases the declaration and
+reader.
+\end{definition}
+
+At stopping time $\tau_\delta$, the declaration $\widehat\theta$ must satisfy
+$\Prob_\theta(\widehat\theta\ne\theta)\leq\delta$ for every environment.  If
+$\widehat w_{\tau_\delta}$ is the fitted reader and $\R_\theta$ its deployment
+risk, reader safety requires
+\begin{equation}
+ \Prob_\theta\!\left\{\R_\theta(\widehat w_{\tau_\delta})\leq\rho\right\}
+ \geq 1-\eta_\delta, \qquad \eta_\delta\to0 .
+ \label{eq:joint-requirement}
+\end{equation}
+The split-use relaxation adds a post-response mask before reader training.
+Removing this mask recovers every mandatory-reuse policy, proving weak
+dominance by set inclusion.  The distinction is therefore contractual rather
+than an acquisition-score modification (Figure~\ref{fig:contract}).
+
+\paragraph{The structural boundary.}
+For retained ledger $h$, let $\Pi(h)$ be its valid continuations.  A policy
+$\pi$ induces a release profile
+$z_h(\pi)=\{\E_\theta C_\pi,e_\theta(\pi),s_\theta(\pi)\}_{\theta\in\Theta}$:
+future work, declaration error, and reader-unsafety probability in every
+environment.  Its
+attainable dominance region is
+\[
+ \mathcal D(h)=\{b:\exists\pi\in\Pi(h),\ z_h(\pi)\leq b\},
+\]
+where inequalities are coordinatewise.  For any coordinatewise nondecreasing
+release objective $\Phi$, write
+$V_\Phi(h)=\inf_{\pi\in\Pi(h)}\Phi(z_h(\pi))$.  Hard error and safety
+constraints are included by assigning value $+\infty$ outside their thresholds.
+
+\begin{theorem}[Free-disposal characterization]
+\label{thm:nesting}
+For every ledger $h$ and complete record $r$, the following are equivalent:
+\[
+\begin{gathered}
+\mathcal D(h\oplus r)\supseteq\mathcal D(h)\\[-2pt]
+\Longleftrightarrow\
+V_\Phi(h\oplus r)\leq V_\Phi(h)\quad\text{for every monotone }\Phi .
+\end{gathered}
+\]
+A policy-level lift that weakly improves every release-profile coordinate
+implies this inclusion.  Split use supplies such a lift whenever the added
+correction can be assigned zero reader weight after response.
+\end{theorem}
+
+The forward implication follows by domination.  For the converse, if a budget
+$b$ is attainable from $h$ but not $h\oplus r$, the monotone threshold objective
+$\Phi_b(z)=\mathbf 1\{z\nleq b\}$ separates the two histories.  Thus the theorem
+is a simultaneous characterization over release specifications, not merely a
+sufficient inequality for expected cost.  Mandatory reuse can violate the
+region inclusion because the new correction must remain in the reader.
+Proposition~\ref{prop:free-disposal} proves an arbitrarily large count reversal
+and an expected fixed-confidence reversal without reducing diagnostic quality.
+
+\paragraph{Minimal mechanism: information helps, correction hurts.}
+We now give a two-action model in which the coupling has a strict price without
+policy-written completion labels.  Let $\theta\in\{-1,+1\}$ and
+$j\in\{h,l\}$.  Action $j$ draws a noisy sign
+\begin{equation}
+ \Prob_\theta(X_j=\theta)=1-\varepsilon_j,
+ \qquad 0<\varepsilon_h<\varepsilon_l<\tfrac12 .
+ \label{eq:diagnostic-law}
+\end{equation}
+It returns the paired trajectory
+\begin{equation}
+ \begin{aligned}
+ Y_j(0)&=X_j, & Y_j(s_j)&=(1+s_j)X_j,\\
+ Z_j&=s_jX_j, & s_h&=-1,\quad s_l=+1 .
+ \end{aligned}
+ \label{eq:paired-trajectory}
+\end{equation}
+The baseline $X_j$ identifies $\theta$; the paired effect $Z_j$ trains the
+declared intercept reader $\widehat w_t=t^{-1}\sum_{i\leq t}Z_i$ toward target
+$\theta$, with deployment risk $\R_\theta(w)=(w-\theta)^2$.  Both fields are
+bounded and come from the same record.  Every action earns positive diagnostic
+information.
+
+Define the per-record target shortfall $U_t=1-\theta Z_t\in\{0,2\}$.  Its
+action-conditional means are $d_h=2(1-\varepsilon_h)$ and
+$d_l=2\varepsilon_l$, and
+$\R_\theta(\widehat w_t)=(t^{-1}\sum_{i\leq t}U_i)^2$.  For an action mixture
+$q$ with $q_l=1-q_h$, the population reader risk is
+\begin{equation}
+ \begin{aligned}
+ \R_\theta(q)&=\{d_hq_h+d_lq_l\}^2,\\
+ \Q_\rho&=\{q\in\Delta_2:d_hq_h+d_lq_l\leq\sqrt\rho\}.
+ \end{aligned}
+ \label{eq:viable-set}
+\end{equation}
+Thus the more accurate channel $h$ is also more harmful to this reader.  This
+relationship is induced by the paired correction law, not by an externally
+assigned sensing cost.
+
+\section{Information Limits and Reader Geometry}
+
+The structural theorem says when monotonicity must hold.  We now ask two
+quantitative questions: how much mandatory reuse costs before finite history
+matters, and what reader geometry makes finite history algorithmically
+relevant.
+
+\paragraph{Question 1: how much does mandatory reuse cost?}
+The diagnostic KL information of action $j$ is
+\begin{equation}
+ K_j=\KL(P_\theta^j\Vert P_{-\theta}^j)
+ =(1-2\varepsilon_j)\log\frac{1-\varepsilon_j}{\varepsilon_j}.
+ \label{eq:action-kl}
+\end{equation}
+Ordinary identification always chooses $h$, giving $\Iord=K_h$.  Under
+mandatory reuse, only reader-viable mixtures are usable:
+\begin{equation}
+ \Iviab(\rho)=\max_{q\in\Q_\rho}\{q_hK_h+q_lK_l\}.
+ \label{eq:viable-information}
+\end{equation}
+The optimization is classical max-KL design over a nonclassical domain: the
+feasible set is induced by the reader trained on those same records.
+
+\begin{theorem}[Viable characteristic time]
+Assume $\Q_\rho$ contains a strictly feasible mixture and
+$\Iviab(\rho)>0$.  Any nonanticipating mandatory-reuse policy that stops almost
+surely under both environments, is $\delta$-correct, and satisfies
+Eq.~\eqref{eq:joint-requirement} obeys, for each $\theta$,
+\begin{equation}
+ \liminf_{\delta\to0}
+ \frac{\E_\theta[\tau_\delta]}{\log(1/\delta)}
+ \geq \frac{1}{\Iviab(\rho)} .
+ \label{eq:lower-bound}
+\end{equation}
+Conversely, an i.i.d. action-mixture sequential likelihood-ratio test with
+explicit vanishing interior slack is $\delta$-correct, asymptotically
+reader-safe, and satisfies the matching limsup.  Hence
+$1/\Iviab(\rho)$ is the exact asymptotic fixed-confidence characteristic time
+for this paired family.
+\end{theorem}
+
+\paragraph{Proof idea.}
+The lower bound couples two stopped, bounded-increment martingales: the
+transcript likelihood ratio must reach $(1-o(1))\log(1/\delta)$ on a correct
+path, while terminal reader safety forces the empirical action mixture into an
+$o(1)$ enlargement of $\Q_\rho$.  Time-uniform envelopes combine these facts
+before any limiting action frequency is invoked, yielding
+Eq.~\eqref{eq:lower-bound}.  For achievability, perturb the viable oracle toward
+a strictly feasible anchor by $\log(1/\delta)^{-1/4}$ and run a sequential
+likelihood-ratio test.  Ville controls error, Wald controls mean time
+\cite{wald1947sequential}, and the reader margin dominates its
+$\log(1/\delta)^{-1/2}$ fluctuation.  Appendix~A gives the stopped argument,
+overshoot bounds, and matching constants.
+
+\paragraph{Exact price in a canonical instance.}
+For $\varepsilon_h=0.05$, $\varepsilon_l=0.20$, and $\rho=0.25$, the reader
+constraint is $1.9q_h+0.4q_l\leq0.5$.  Because $K_h>K_l$, its optimizer is
+\begin{equation}
+ \begin{aligned}
+ q_h^\star&=\frac1{15}, & q_l^\star&=\frac{14}{15},\\
+ \Iviab&=0.9530, & \Iord&=2.6500 .
+ \end{aligned}
+ \label{eq:canonical-instance}
+\end{equation}
+All queried responses remain diagnostically informative, but complete-record
+reuse inflates the asymptotic expected identification time by
+$\Iord/\Iviab=2.78$.  Figure~\ref{fig:tax} shows the full tolerance path: the
+problem is infeasible below $\rho=0.16$, has a strict tax for
+$0.16\leq\rho<3.61$, and has no tax once the ordinary high-information action
+itself is viable.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=\textwidth]{figures/figure_viable_information_and_finite_sprt.pdf}
+\caption{\textbf{Reader viability creates an exact identification-time tax.}
+ \textbf{a,} Ordinary/viable information at errors $0.05,0.20$; at $\rho=0.25$
+ their rates are $2.650/0.953$.
+ \textbf{b,} The resulting characteristic-time inflation is $2.78\times$.
+ \textbf{c,} Mean stopped queries/$\log(1/\delta)$ ($20{,}000$ runs); $q_h=0.05$
+ retains slack and dotted lines are exact coefficients.
+ \textbf{d,} Preregistered terminal safety for diagonal
+ $q_h^L=(1-L^{-1/4})/15$, fixed-interior, boundary, and low-only policies over
+ $L=10$ to $10^5$ ($20{,}000$ to $1{,}200$ runs).  Bars are 95\% Monte Carlo
+ intervals in c and Wilson intervals in d; d marks $0.5$ and the locked $0.95$
+ gate.  Ville, not rare-event counting, guarantees identification error.}
+\label{fig:tax}
+\end{figure*}
+
+\paragraph{Beyond one point: the full tolerance path.}
+Let $r=\sqrt\rho$.  No population mixture is viable when $r<d_l$.  For
+$d_l\leq r<d_h$, the exact boundary is
+\begin{equation}
+ q_h^\rho=\frac{r-d_l}{d_h-d_l},\qquad
+ \Iviab(\rho)=K_l+(K_h-K_l)q_h^\rho .
+ \label{eq:closed-form-path}
+\end{equation}
+The inflation is $K_h/\Iviab(\rho)>1$ until $r\geq d_h$, when high-only sampling
+becomes viable and the tax vanishes.  Thus the path has infeasible, taxed, and
+ordinary phases.  Matching high-probability achievability excludes the
+marginless endpoint $\rho=d_l^2$.
+
+\paragraph{Question 2: why can history select the fastest design?}
+
+The paired family above has a linear reader-viable set.  A fitted reader need
+not preserve that geometry.  Let action $a$ induce correction loss
+$f_{\theta,a}(w)=\E_\theta[\ell(w;Z)\mid A=a]$, and define
+\begin{equation}
+ \begin{aligned}
+ F_\theta(w;q)&=r(w)+\sum_a q_af_{\theta,a}(w),\\
+ w_\theta(q)&=\arg\min_w F_\theta(w;q).
+ \end{aligned}
+ \label{eq:population-reader}
+\end{equation}
+For deployment risk $G_\theta(w)$, the reader-viable set is
+$\Q_\theta(\rho)=\{q:G_\theta(w_\theta(q))\leq\rho\}$.  Unlike a predeclared
+action budget, this set is generated by the correction distributions and the
+fitted learner.
+
+\paragraph{Induced reader geometry.}
+Under twice continuous differentiability, uniform strong convexity, bounded
+action-loss gradients along the minimizer path, and continuous $G_\theta$,
+standard sensitivity analysis makes $w_\theta(q)$ continuous,
+$\Q_\theta(\rho)$ compact, and
+\begin{equation}
+ \begin{aligned}
+ D w_\theta(q)[v]
+ &=-H_\theta(q)^{-1}\sum_a v_a\nabla f_{\theta,a}(w_\theta(q)),\\
+ H_\theta(q)&=\nabla_w^2F_\theta(w_\theta(q);q)\succeq\mu I .
+ \end{aligned}
+ \label{eq:implicit-reader}
+\end{equation}
+The inverse Hessian couples every action fraction to the fitted reader.
+Appendix~A records these standard facts.
+
+Population geometry does not certify a reader fitted from a finite adaptive
+ledger.  Under the corresponding empirical regularity, Appendix~A gives a
+fixed-time, predictable-mixture certificate of order
+$\sqrt{\{d\log B+\log(1/\alpha)\}/B}$; sequential release uses the uniform
+certificate below.
+
+\paragraph{Diagnostic information is insufficient.}
+Hold every diagnostic law and correction-feature second moment fixed.  With
+zero feature--response cross-moments, a scalar ridge reader has $w(q)=0$ and
+every mixture is viable for target zero.  Changing only the two cross-moments
+to $+1$ and $-1$ gives $w(q)=(q_1-q_2)/(1+\lambda)$, so a deployment threshold
+below $(1+\lambda)^{-2}$ excludes both pure actions.  Identical KL tables and
+sensing costs therefore induce different safe sets: the correction law and
+declared reader cannot be removed from the problem.
+
+\paragraph{Reader-restricted information.}
+For a finite environment family, the population objective is
+\begin{equation}
+ I_\theta^{\mathrm{reader}}(\rho)
+ =\sup_{q\in\Q_\theta(\rho)}
+ \inf_{\theta'\ne\theta}
+ \sum_a q_a\KL(P_\theta^a\Vert P_{\theta'}^a).
+ \label{eq:general-interface}
+\end{equation}
+This is controlled-testing information restricted to the population set
+derived from the reader.  Nonconvexity creates an algorithmic failure even
+before global optimization or environment estimation is considered.
+
+\paragraph{A single-answer oracle-averaging trap.}
+For action fraction $q$, consider the declared ridge reader
+\begin{equation}
+ w(q)=\arg\min_w\left\{\frac12\sum_aq_a(\phi_a^\top w-Y_a)^2
+ +\frac\lambda2\|w\|_2^2\right\},
+ \label{eq:ridge-reader}
+\end{equation}
+with deployment excess risk $G(w)=\|w-w^\star\|_2^2$.  Set $\lambda=0.1$,
+$w^\star=(0,0)$, and use two bounded deterministic correction responses
+\begin{equation}
+ \begin{aligned}
+ \phi_1&=(2\sqrt2,2\sqrt2), &Y_1&=-1/\sqrt2,\\
+ \phi_2&=(2\sqrt2,\sqrt2), &Y_2&=1/\sqrt2 .
+ \end{aligned}
+ \label{eq:ridge-witness}
+\end{equation}
+The exact deployment excess risks at action-1 fractions $0$, $1/2$, and $1$
+are respectively
+\begin{equation}
+ \frac{500}{10201},\qquad
+ \frac{28225}{31329},\qquad
+ \frac{800}{25921},
+ \label{eq:ridge-exact-risks}
+\end{equation}
+or $0.049015$, $0.900922$, and $0.030863$.  At threshold $0.1$,
+\begin{equation}
+ \Q(0.1)=[0,0.01499]\ \cup\ [0.97204,1].
+ \label{eq:ridge-components}
+\end{equation}
+Now give both actions the same symmetric diagnostic channel with error $0.05$.
+Every mixture has information $2.649995$, so both endpoints are global oracle
+weights for the unique declaration.  Yet alternating valid endpoint oracles
+and cumulatively tracking them converges to the unsafe midpoint
+(Figure~\ref{fig:component}).  Standard single-answer oracle sets are convex on
+the simplex~\cite{degenne2019pure}; here the declared reader disconnects that
+domain.  The witness is existential, not a prevalence claim.
+
+\section{Completion-Aware Persistent Release}
+
+The preceding trap identifies the failure but not the next action: from the
+current ledger, which safe component reaches a valid joint release first?
+Our method selects the component with least remaining completion mass, caches
+it for the current likelihood candidate, and releases only after likelihood,
+full-ledger allocation, and reader-certificate guards pass.
+
+\paragraph{Jointly pricing retained counts and new evidence.}
+Disconnected components turn finite history into a release-time decision.
+Fix a candidate environment and let
+$d_{\theta,a}=\KL(P_\theta^a\Vert P_{-\theta}^a)$ and
+$I_\theta(p)=\sum_ap_ad_{\theta,a}$.  After retaining $n$ records at allocation
+$q$, define $\beta(q,p)=\min_{a:q_a>0}p_a/q_a$ and, for a supplied compact
+reader-safe component $C$,
+\begin{equation}
+ \begin{aligned}
+ \TKL(n,q,C,L)
+ &=\inf_{\substack{p\in C\\I_\theta(p)>0}}
+ \max\!\left\{\frac{n}{\beta(q,p)},\frac{L}{I_\theta(p)}\right\},\\
+ A_{\mathrm{KL}}(n,q,C,L)&=\TKL(n,q,C,L)-n .
+ \end{aligned}
+ \label{eq:kl-completion}
+\end{equation}
+The first term preserves every old action count; the second supplies the KL
+budget.  Their maximum, rather than either term alone, determines the next
+valid release.  At fixed terminal mass $T\geq n$, define the equivalent
+feasibility set
+\[
+ \mathcal F_C(T)=\{p\in C:Tp\geq nq,\ T I_\theta(p)\geq L\}.
+\]
+
+\begin{algorithm}[H]
+\caption{Completion-aware persistent release}
+\label{alg:persistent}
+\footnotesize
+\begin{algorithmic}[1]
+\Require ledger $h$, boundary $L$, components $\{\mathcal C_\theta\}$,
+certificate $U_t$
+\State initialize an empty component cache for each candidate
+\While{no release}
+  \State $\widehat\theta\gets$ current likelihood maximizer
+  \If{cache$(\widehat\theta)$ is empty}
+    \State solve componentwise feasibility and choose the least $\TKL$
+    component and mixture
+    \State cache an interior rational block tracking $p$
+  \EndIf
+  \State execute one complete cached block and retain every response
+  \If{GLR $\geq L$, $q_t\in C$, and $U_t\leq\rho$}
+    \State release $(\widehat\theta,\widehat w_t)$
+  \EndIf
+\EndWhile
+\end{algorithmic}
+\end{algorithm}
+
+\begin{theorem}[Completion characterization and computation]
+\label{thm:completion}
+We have $\TKL(n,q,C,L)=\inf\{T\geq n:\mathcal F_C(T)\ne\varnothing\}$, and
+feasibility is monotone in $T$.  If $C$ is convex, each feasibility problem is
+convex, so bisection computes an $\epsilon$-accurate value in
+$O(\log((U-n)/\epsilon))$ feasibility calls given an upper bound $U$.  For a
+finite union $C=\cup_{j=1}^J C_j$, the global value is
+$\min_j\TKL(n,q,C_j,L)$.  Any robust feasible mixture admits an integer
+append-only block whose terminal mass exceeds its divisible mass by a constant
+depending only on its component, information, and coordinate margins.
+
+Moreover, for convex $C$, any finite-mean candidate-conditioned stopping rule
+that deletes no old record, has $q_\tau\in C$, and crosses the true-candidate
+log likelihood $L$ almost surely obeys
+$\E_\theta\tau\geq\TKL(n,q,C,L)$ under the predictable Wald identity.  At
+$L=0$, $A_{\mathrm{KL}}$ is the exact divisible append-only transition debt
+$n\{[\sup_{p\in C}\beta(q,p)]^{-1}-1\}$.
+\end{theorem}
+
+Append-only counts and the KL boundary give the two linear inequalities in
+$\mathcal F_C(T)$; monotonicity then yields bisection, while disconnected
+geometry is handled without interpolation by solving its labelled components.
+The robust rounding statement turns a feasible mixture into executable counts;
+the predictable Wald identity gives the stochastic lower bound.  At zero
+boundary this recovers the classical minimum-mixture coefficient
+\cite{blanchard2010novelty,zhu2023mixture}, here interpreted as retained-record
+debt.  Appendix~A gives the exact rounding constant and proofs.
+
+For integer count vector $c$, let $n_c=\mathbf 1^\top c$.  Given nonnegative
+per-record information $d$ and safe terminal set $C\subseteq\Delta_K$, define
+\begin{equation}
+ \begin{aligned}
+ \AZ(c,C,L)&=\min_{x\in\mathbb N_0^K}\ \mathbf 1^\top x\quad\text{s.t.}\\
+ \frac{c+x}{n_c+\mathbf 1^\top x}&\in C,\qquad d^\top(c+x)\geq L,
+ \end{aligned}
+ \label{eq:integer-completion}
+\end{equation}
+with value $+\infty$ when infeasible.
+
+\begin{proposition}[Loss of free disposal]
+If $C=\Delta_K$, then
+$\AZ(c+e_a,\Delta_K,L)\leq\AZ(c,\Delta_K,L)$ for every action $a$.
+Under mandatory reuse the inequality can reverse without changing diagnostic
+quality.  For every pair of integers $r,M\geq1$, there are equal informations
+$d_1=d_2=1$, boundary $L=1+r$, and a uniformly $1$-strongly convex declared
+reader whose safe set $C$ satisfies
+\[
+ \AZ((0,1),C,L)=r,
+ \qquad \AZ((1,1),C,L)=r+M.
+ \]
+ Thus one additional full-information record raises exact remaining release work
+ by the arbitrarily prescribed amount $M$.  The reversal also holds for
+ expected stopping time.  In the same reader family with diagnostic error
+ $0.05$, $C=[0,1/6]\cup[5/6,1]$, and exact-safe error target $1/362$, let
+ $V_\delta(c)$ be the ex-ante optimum for a freshly drawn and revealed initial
+ ledger of counts $c$, with joint correctness.  Then
+ \[
+ V_{1/362}((0,1))\leq1.209945<4\leq V_{1/362}((1,1)).
+ \]
+ \label{prop:free-disposal}
+ \end{proposition}
+
+A scalar strongly convex reader realizes
+$C=[0,a]\cup[1-a,1]$ with $a=1/(r+M+2)$, so the immutable record moves the
+ledger between incompatible completion cones.  In the frozen ridge the costs
+are $1$ and $34$, while split use needs $0$.  For the stochastic clause, the
+pre-record likelihood walk has mean $1.209945$, whereas every safe continuation
+from $(1,1)$ needs at least four additions.  Appendix~A gives both constructions.
+
+\paragraph{From the envelope to an executable release rule.}
+Recomputing an unconstrained oracle after every candidate change can average
+incompatible components.  Instead, enumerate the supplied labelled connected
+components of each reader-safe set,
+solve Theorem~\ref{thm:completion}'s monotone feasibility problem from the
+current ledger, and cache one component and minimizer per candidate with a
+fixed tie rule.  Assume the minimizer admits a vanishing interior perturbation
+to a rational block
+$q_{\theta,L}$ in cached $C_{\theta,L}$, with
+risk at most $\rho-\gamma_L$, denominator $b_L$, and diagnostic rate approaching
+a finitely attainable optimum $I_\theta^{\mathrm{fin}}>0$.  Repeated candidate
+visits reuse this component instead of averaging global optimizers.
+
+Let $\mathcal F_t$ be the ledger filtration and $\mathcal T_L$ the complete-block
+check times.  A supplied certificate $U_t$ is $\mathcal F_t$-measurable and
+uniformly $\alpha_L$-valid if
+\[
+ \Prob_\theta\{\R_\theta(\widehat w_t)\leq U_t\
+ \forall t\in\mathcal T_L\}\geq1-\alpha_L
+ \quad\text{for every }\theta.
+\]
+It is exact when $\alpha_L=0$.  At each check, choose the likelihood maximizer,
+execute its complete cached block, and retain every response.  Release only
+when the GLR crosses $L$, the full-ledger allocation lies in the cached
+component, and $U_t\leq\rho$.  A transition may be reader-unsafe, but no release
+is permitted during it.
+
+\vspace{0pt plus 2\baselineskip}
+\begin{theorem}[Conditional component achievability]
+\label{thm:component}
+Consider two simple environments with bounded diagnostic likelihood ratios and
+bounded correction responses.  Suppose each cached $C_{\theta,L}$ is the
+connected component of the reader-safe set containing
+$q_{\theta,L}$.  Suppose each candidate block has positive KL drift, the
+likelihood MLE has a uniformly integrable last-exit time, the population risk
+map $q\mapsto G_\theta(w_\theta(q))$ is locally Lipschitz at each target block,
+and the empirical reader has exponential deviations along eventually fixed
+block schedules.
+Suppose the supplied certificate is uniformly $\alpha_L$-valid,
+$\alpha_L\to0$, and eventually sharp: along such a fixed schedule its excess
+above population risk has tails at most $c_1e^{-c_2tx^2}$ for small $x>0$.  If
+\begin{equation}
+ \gamma_L\to0,\qquad
+ \sqrt{L/\log L}\,\gamma_L\to\infty,\qquad
+ \frac{b_L}{L\gamma_L}\to0,
+ \label{eq:component-scales}
+\end{equation}
+then the component-persistent block test satisfies, for each $\theta$,
+\begin{equation}
+ \begin{aligned}
+ \Prob_\theta(\mathrm{wrong})&\leq e^{-L},\qquad
+ \Prob_\theta(\tau<\infty)=1,\\
+ q_\tau&\in C_{\widehat\theta,L},\\
+ \Prob_\theta(\text{all releases reader-safe})&\geq1-\alpha_L,\\
+ \limsup_{L\to\infty}\frac{\E_\theta\tau}{L}
+ &\leq\frac1{I_\theta^{\mathrm{fin}}}.
+ \end{aligned}
+ \label{eq:component-guarantees}
+\end{equation}
+\end{theorem}
+
+\paragraph{Why the guarantee follows.}
+Predictable block selection preserves the likelihood-ratio martingale, so
+Ville controls the wrong GLR boundary.  The allocation and certificate guards
+separately ensure reader-safe release.  After the likelihood maximizer's last
+exit, component persistence leaves one strict-interior schedule; earlier
+records, block rounding, and both guard delays are $o(L)$ under
+Eq.~\eqref{eq:component-scales}.  Appendix~A proves termination and the
+first-order bound.  The result is achievability, not an unconditional matching
+lower bound; equality needs a separate stopped lower bound.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{figures/figure_component_completion.pdf}
+\caption{\textbf{Reader geometry makes component choice history dependent.}
+\textbf{a,} Both endpoints are global oracles, but their average is unsafe.
+\textbf{b,} Exact KL-completion envelopes cross at $L=4211.96$; markers are
+preregistered Monte Carlo means and green is the joint selector.
+\textbf{c,} Guarded queries divided by the component-oracle coefficient; all
+$108{,}000$ exact-certificate releases were safe.}
+\label{fig:component}
+\end{figure}
+
+\section{Numerical Experiments}
+
+The numerical study audits one finite signature of each theorem-level
+mechanism; it does not replace the exact arguments above.
+
+\begin{table}[H]
+\centering
+\small
+\caption{\textbf{Locked finite evidence for six paper claims.} Define
+$V_0=V_{1/362}((0,1))$ and $V_1=V_{1/362}((1,1))$; all cells were fixed before
+their release runs.}
+\label{tab:results}
+\begin{tabular}{@{}
+>{\raggedright\arraybackslash}p{.38\columnwidth}
+>{\raggedright\arraybackslash}p{.56\columnwidth}@{}}
+\toprule
+Claim & Locked result\\
+\midrule
+Information tax & $\Iord/\Iviab=2.78\times$\\
+Oracle averaging & $0/54{,}000$ safe; sticky $108{,}000/108{,}000$\\
+Component choice & $79.14\times$ / $2.430\times$ penalties\\
+Count free disposal & $1\to34$; arbitrary increase $M$\\
+Expected queries & $V_0\leq1.209945<4\leq V_1$ ($>3.305\times$)\\
+Certified release & $108{,}000/108{,}000$ safe; gap $\leq0.54\%$\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Do the characteristic-time laws predict finite runs?}
+Across eight targets and $20{,}000$ replications, all 24 bounded-family
+policy--target means passed the Wald audit.  At $L=10^5$, interior slack raised
+reader safety from $0.5225$ to $0.9842$ (95\% Wilson
+$[0.9754,0.9898]$), while normalized stopping $1.0569$ approached
+$1/\Iviab=1.0493$; all 20 extended cells passed.  An irrational-oracle stress
+test further separated population/attainable information as $2.6494/0.8548$
+($3.099\times$ time inflation), while a safe rational block matched the
+attainable coefficient within $0.13\%$ at $L=10^5$.
+
+\paragraph{Why are persistence and a release guard both needed?}
+With identical diagnostic stopping times, phase-balanced averaging of the two
+valid global oracles produced $0/54{,}000$ safe releases, whereas the two
+sticky endpoints produced $108{,}000/108{,}000$.
+For the ridge, $U_t=\|\widehat w_t\|_2^2$ is an exact full-ledger certificate.
+The guarded policy passed $108{,}000$ release checks; at $L=1000$, normalized
+queries $0.620480/0.622757$ were within $0.17\%/0.54\%$ of oracle $0.619401$.
+At $L=30$, diagnostic-only stopping gave $168/15{,}000$ and $0/15{,}000$ safe
+readers, versus $30{,}000/30{,}000$ with the gate.
+
+\paragraph{Does the reversal survive finite stopping?}
+At $n=100,q_1=0.95$, the component envelopes crossed at $L=4211.96$.
+Information-only selection was $79.14\times$ slower at $L=100$ (Monte Carlo
+$75.73\times$); transition-only was $2.430\times$ slower at $L=12000$
+(Monte Carlo $2.434\times$), with relative Monte Carlo errors below $1\%$.
+All 13 gates and $36{,}000$ completion paths passed.  Exact enumeration
+recovered every locked $M\in\{1,10,100,1000\}$, while the fixed-confidence gap
+exceeded $2.790055$ and ratio $3.305936\times$.  Across $800{,}000$ release
+paths, the pre-record mean matched within $0.001$, every post-record path needed
+at least four queries, and all releases were safe.
+
+\section{Discussion and Limitations}
+
+\paragraph{What changes under mandatory reuse.}
+Mandatory reuse breaks the nesting behind free disposal: evidence can improve
+while the paired correction creates allocation debt.  It also makes component
+choice boundary dependent.  Small $L$ emphasizes dilution through
+$n/\beta(q,p)$; large $L$ emphasizes information through $L/I_\theta(p)$.
+Neither quantity alone orders time to release.
+
+\paragraph{When the mechanism applies.}
+Strong convexity makes the reader unique for a fixed mixture, but it does not
+make the safe design set convex.  An application must therefore specify the
+atomic record, declared reader, prohibition on post-response exclusion, and
+release risk.  If corrections may be masked, collected independently, or sent
+to another reader, split use enlarges the policy class and the tax need not
+apply.  The algorithm retains every record and certifies safety at release, not
+throughout transitions.
+
+\paragraph{Limits and implication.}
+Stopped optimality is exact only for the bounded family, and
+Theorem~\ref{thm:component} assumes supplied component descriptions and a valid
+certificate; Theorem~\ref{thm:completion} computes within those components but
+does not discover them.  The count family varies its threshold, and the
+expected-time reversal is one synthetic instance.  Safety is pathwise only
+with an exact certificate.  Within scope, mandatory reuse can reverse trusted
+data's value while persistence retains every response; record value therefore
+belongs to the full release contract, not diagnostic information alone.
+
+\vfill
+\clearpage
+\bibliography{references}
+
+\end{document}

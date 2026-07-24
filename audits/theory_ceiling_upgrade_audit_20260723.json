@@ -1,0 +1,74 @@
+{
+  "main_pages": 8,
+  "page8_first_line": "References",
+  "paper_log": {
+    "latex_error": 0,
+    "latex_warning": 0,
+    "overfull": 0,
+    "package_warning": 0,
+    "undefined": 0,
+    "underfull": 0
+  },
+  "rounding_sanity": [
+    {
+      "kl_achieved": 58.5,
+      "kl_boundary": 26.675999999999995,
+      "reader_distance_linf": 0.0,
+      "retained_counts": [
+        4,
+        5,
+        9
+      ],
+      "terminal_counts": [
+        10,
+        15,
+        25
+      ],
+      "terminal_mass": 50
+    },
+    {
+      "kl_achieved": 116.1,
+      "kl_boundary": 27.57375,
+      "reader_distance_linf": 0.0,
+      "retained_counts": [
+        2,
+        6,
+        12
+      ],
+      "terminal_counts": [
+        11,
+        29,
+        60
+      ],
+      "terminal_mass": 100
+    },
+    {
+      "kl_achieved": 78.6,
+      "kl_boundary": 24.4948,
+      "reader_distance_linf": 0.00776119402985076,
+      "retained_counts": [
+        1,
+        3,
+        5,
+        8
+      ],
+      "terminal_counts": [
+        5,
+        11,
+        21,
+        30
+      ],
+      "terminal_mass": 67
+    }
+  ],
+  "status": "PASS_THEORY_CEILING_UPGRADE_AUDIT",
+  "supplement_log": {
+    "latex_error": 0,
+    "latex_warning": 0,
+    "overfull": 0,
+    "package_warning": 0,
+    "undefined": 0,
+    "underfull": 0
+  },
+  "supplement_pages": 9
+}

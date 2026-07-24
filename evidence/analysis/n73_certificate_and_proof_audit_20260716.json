@@ -1,0 +1,146 @@
+{
+  "bibliography_entry_count": 19,
+  "checks": {
+    "both_latex_logs_are_clean": true,
+    "formal_object_and_label_counts_are_locked": true,
+    "latest_main_and_supplement_visual_qa_renders_exist": true,
+    "main_certificate_scope_and_numeric_claims_are_locked": true,
+    "main_is_seven_body_pages_plus_page8_references": true,
+    "n69_failure_and_n70_post_diagnostic_identity_are_preserved": true,
+    "n72_formal_transition_debt_evidence_is_frozen": true,
+    "n72_independent_output_audit_and_hashes_are_frozen": true,
+    "named_exact_certificate_is_executable_and_tested": true,
+    "nineteen_reference_collision_closed_bibliography": true,
+    "reader_facing_sources_have_no_internal_run_ids": true,
+    "supplement_defines_and_proves_the_certificate_interface": true,
+    "supplement_is_five_us_letter_pages": true
+  },
+  "citation_count": 19,
+  "main_paper": {
+    "formal_counts": {
+      "definitions": 1,
+      "figure_stars": 2,
+      "figures": 1,
+      "propositions": 1,
+      "theorems": 3
+    },
+    "latex_warning_counts": {
+      "aaai_error": 0,
+      "latex_error": 0,
+      "latex_warning": 0,
+      "overfull": 0,
+      "package_warning": 0,
+      "undefined": 0,
+      "underfull": 0
+    },
+    "page8_first_line": "References",
+    "page_sizes_points": [
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ]
+    ],
+    "pages": 8,
+    "path": "aaai2027_theory/paper.pdf",
+    "sha256": "BD7CFAD56BF23889DB2384AF3ED7D108030CCDC2F757D761BA967A7DED13F09C"
+  },
+  "main_visual_qa_count": 8,
+  "n100_exact_additions": {
+    "left": 3237,
+    "right": 1689
+  },
+  "n100_noisy_mean_additions": {
+    "left": 3253.263,
+    "right": 1699.8186666666666
+  },
+  "n69_failed_part_a_gates": [
+    "alternating_fraction_between_0_49_and_0_51"
+  ],
+  "n69_part_b_gates_passing": 8,
+  "n69_status": "FAIL_N69_COMPONENT_PERSISTENT_READER",
+  "n70_gates_passing": 7,
+  "n70_status": "PASS_N70_PHASE_BALANCED_ORACLE_AVERAGING",
+  "n72_gates_passing": 12,
+  "n72_output_audit_status": "PASS_N72_OUTPUT_AUDIT",
+  "n72_status": "PASS_N72_APPEND_ONLY_TRANSITION_DEBT",
+  "n72_total_noisy_paths": 32000,
+  "schema_version": 1,
+  "status": "PASS_N73_CERTIFICATE_AND_PROOF_AUDIT",
+  "supplement": {
+    "formal_counts": {
+      "definitions": 1,
+      "lemmas": 8,
+      "propositions": 1,
+      "remarks": 1,
+      "theorems": 3
+    },
+    "latex_warning_counts": {
+      "aaai_error": 0,
+      "latex_error": 0,
+      "latex_warning": 0,
+      "overfull": 0,
+      "package_warning": 0,
+      "undefined": 0,
+      "underfull": 0
+    },
+    "page_sizes_points": [
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ],
+      [
+        612.0,
+        792.0
+      ]
+    ],
+    "pages": 5,
+    "path": "aaai2027_theory/supplement.pdf",
+    "sha256": "483E03E943D0EF54E4A948FDFB50CE384581CDB9DFD254619198D3D3166C19D3"
+  },
+  "supplement_visual_qa_count": 5,
+  "transition_debt_ratio": 1.9168618653053762,
+  "transition_debts": {
+    "left": 32.36219493909252,
+    "right": 16.882904044802874
+  }
+}

@@ -1,0 +1,117 @@
+{
+  "asymptotic_chernoff": {
+    "characteristic_time_inflation": 4.707008707127405,
+    "completion_fraction": 0.20943058495790523,
+    "contamination_radius": 0.31622776601683794,
+    "high_fraction": 0.0,
+    "information_rate": 0.17641046683289044,
+    "low_fraction": 0.7905694150420948,
+    "ordinary_information_rate": 0.8303656034108255,
+    "population_reader_risk": 0.1
+  },
+  "asymptotic_kl": {
+    "characteristic_time_inflation": 4.029937883333179,
+    "completion_fraction": 0.20943058495790523,
+    "contamination_radius": 0.31622776601683794,
+    "high_fraction": 0.0,
+    "information_rate": 0.6575771532880238,
+    "low_fraction": 0.7905694150420948,
+    "ordinary_information_rate": 2.6499950812497963,
+    "population_reader_risk": 0.1
+  },
+  "finite_rows": [
+    {
+      "budget": 20,
+      "certified_completions": 18,
+      "certified_high_queries": 1,
+      "certified_identification_success": 0.95,
+      "certified_information_rate": 0.05267545773625176,
+      "certified_joint_success": 0.95,
+      "certified_low_queries": 1,
+      "certified_reader_risk_upper": 0.09428864294185572,
+      "certified_reader_success_given_correct": 1.0,
+      "high_only_identification_success": 0.999999994060661,
+      "high_only_joint_success": 0.0,
+      "low_only_identification_success": 0.9984208794508329,
+      "low_only_joint_success": 0.41144886195656866
+    },
+    {
+      "budget": 40,
+      "certified_completions": 35,
+      "certified_high_queries": 3,
+      "certified_identification_success": 0.99275,
+      "certified_information_rate": 0.0734345978215224,
+      "certified_joint_success": 0.99275,
+      "certified_low_queries": 2,
+      "certified_reader_risk_upper": 0.09880986536826189,
+      "certified_reader_success_given_correct": 1.0,
+      "high_only_identification_success": 0.9999999999999998,
+      "high_only_joint_success": 0.0,
+      "low_only_identification_success": 0.9999866404182655,
+      "low_only_joint_success": 0.28589136983130736
+    },
+    {
+      "budget": 80,
+      "certified_completions": 71,
+      "certified_high_queries": 9,
+      "certified_identification_success": 0.9999667777929687,
+      "certified_information_rate": 0.09341613038371788,
+      "certified_joint_success": 0.9999667777929687,
+      "certified_low_queries": 0,
+      "certified_reader_risk_upper": 0.09960816581312906,
+      "certified_reader_success_given_correct": 1.0,
+      "high_only_identification_success": 0.9999999999999999,
+      "high_only_joint_success": 0.0,
+      "low_only_identification_success": 0.9999999987173989,
+      "low_only_joint_success": 0.16404515230291383
+    },
+    {
+      "budget": 160,
+      "certified_completions": 140,
+      "certified_high_queries": 20,
+      "certified_identification_success": 0.999999994060661,
+      "certified_information_rate": 0.1037957004263532,
+      "certified_joint_success": 0.999999994060661,
+      "certified_low_queries": 0,
+      "certified_reader_risk_upper": 0.09823221094785863,
+      "certified_reader_success_given_correct": 1.0,
+      "high_only_identification_success": 1.0,
+      "high_only_joint_success": 0.0,
+      "low_only_identification_success": 1.0000000000000002,
+      "low_only_joint_success": 0.09684965227889954
+    },
+    {
+      "budget": 320,
+      "certified_completions": 155,
+      "certified_high_queries": 0,
+      "certified_identification_success": 1.0,
+      "certified_information_rate": 0.1150583936463894,
+      "certified_joint_success": 0.9994068711692417,
+      "certified_low_queries": 165,
+      "certified_reader_risk_upper": 0.09940277828448081,
+      "certified_reader_success_given_correct": 0.9994068711692417,
+      "high_only_identification_success": 0.9999999999999999,
+      "high_only_joint_success": 0.0,
+      "low_only_identification_success": 0.9999999999999997,
+      "low_only_joint_success": 0.026979504410337196
+    }
+  ],
+  "instance": {
+    "completion_reader_label": "estimated target sign",
+    "finite_reader_failure_probability": 0.05,
+    "high_error": 0.05,
+    "high_reader_label": "-X",
+    "low_error": 0.2,
+    "low_reader_label": "X",
+    "risk_threshold": 0.1
+  },
+  "interpretation_boundary": [
+    "The allocation optimizer is a constrained controlled-sensing LP, not a novelty claim.",
+    "The candidate novelty is that the constraint is induced endogenously by forced training on the same joint responses.",
+    "The matching theorem is for a two-environment intercept-reader family.",
+    "Finite reader validity uses a conservative Hoeffding bound and exact enumeration verifies, but does not replace, the proof.",
+    "No empirical cache, N54 response, fresh label, or server run is used."
+  ],
+  "schema_version": 1,
+  "status": "PASS_VIABLE_CHARACTERISTIC_TIME"
+}

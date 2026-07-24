@@ -1,0 +1,62 @@
+{
+  "checks": {
+    "all_13_gates_recompute_without_simulator": true,
+    "all_noisy_cells_match_locked_contract": true,
+    "completion_rows_are_same_seed_lower_envelope": true,
+    "crossover_reconstructs_independently": true,
+    "csv_rows_match_json_rows": true,
+    "exact_rows_reconstruct_from_frozen_formula": true,
+    "exactly_13_locked_gates_all_pass": true,
+    "formal_status_is_pass": true,
+    "independent_dense_grid_confirms_all_plans": true,
+    "locked_protocol_matches_preregistration": true,
+    "novelty_and_scope_language_remains_locked": true,
+    "preregistration_predates_all_formal_outputs": true,
+    "ridge_geometry_and_information_reconstruct": true,
+    "seven_primary_pdf_hashes_and_manifest_close": true,
+    "twelve_exact_twelve_noisy_six_completion_rows": true
+  },
+  "derived_values": {
+    "crossover_log_boundary": 4211.960818442261,
+    "first_action_information": 0.637145646205098,
+    "l100_information_only_penalty_exact": 79.14363796602039,
+    "l100_information_only_penalty_stochastic": 75.73442569416517,
+    "l12000_debt_only_penalty_exact": 2.4301350568147875,
+    "l12000_debt_only_penalty_stochastic": 2.434293604624037,
+    "left_component_right": 0.014987023513076306,
+    "right_component_left": 0.9720403353533968,
+    "second_action_information": 1.614463080360851
+  },
+  "formal_output_sha256": {
+    "n74_release_completion_20260716.json": "BAC6105877E27211CB13075D89278C9906A13BF8C516C434B4A977DECA994511",
+    "n74_release_completion_20260716_exact.csv": "04BF0448979B08435CF91E43898FDE2D24CB5B126B82EE95E629413DEF39CC95",
+    "n74_release_completion_20260716_noisy.csv": "7544E38A6016245D1F031DF4F578CBC8EC80172CD777E8DE5C7A753105A623C4"
+  },
+  "formal_status": "PASS_N74_LEDGER_CONDITIONED_RELEASE_COMPLETION",
+  "primary_pdf_sha256": {
+    "blanchard_lee_scott_novelty_2010.pdf": "24E5208492F49A787819B88C4B8FAE0EA5CF68ED5B98C5B196E9AFFD4094000A",
+    "degenne_koolen_multiple_correct_answers_2019.pdf": "F51DA593BA20404A4FD634B9A2F1868C5D0C745F047ED8B5F386CE110C28D518",
+    "kanarios_zhang_ying_cost_aware_bai_2024.pdf": "F66988048DB7D42DB3FD4F04DC4CD658B022237ED4D283B3D56B3A45430D9042",
+    "mwai_et_al_switching_constraints_2025.pdf": "C1788897D880A7F8133EF21830F9D33A5A463C9825EC943E1BF67F21FCA28004",
+    "poiani_et_al_infinite_answers_2025.pdf": "AA2CB0E6A498A050B268D682B6F38FB6AA3D78D1DC21EA0F8AF862F198ADF60F",
+    "poiani_et_al_nonasymptotic_sticky_2026.pdf": "595E8892477E78FB9CE2665D7F37EDD72F068ED9345613355E8843E24CDAEA4D",
+    "wang_you_multiple_answers_nonanswerable_2026.pdf": "2E9FC4741365A412130F0915137B837A0A5CC28F62A450AB734BF94B7BEAEE9E"
+  },
+  "reconstructed_gates": {
+    "10_completion_aware_matches_observed_lower_envelope": true,
+    "11_low_boundary_stochastic_information_penalty_at_least_25x": true,
+    "12_high_boundary_stochastic_debt_penalty_at_least_1_8x": true,
+    "13_relative_monte_carlo_se_below_1_percent": true,
+    "1_retained_ledger_unsafe_and_components_safe": true,
+    "2_analytic_plans_match_dense_grid": true,
+    "3_crossover_in_locked_interval": true,
+    "4_completion_selector_reverses_at_locked_boundary": true,
+    "5_low_boundary_information_only_exact_penalty_at_least_50x": true,
+    "6_high_boundary_debt_only_exact_penalty_at_least_2x": true,
+    "7_no_path_hits_locked_cap": true,
+    "8_every_release_is_aligned_and_reader_safe": true,
+    "9_stochastic_means_track_analytic_plans": true
+  },
+  "schema_version": 1,
+  "status": "PASS_N74_OUTPUT_AUDIT"
+}

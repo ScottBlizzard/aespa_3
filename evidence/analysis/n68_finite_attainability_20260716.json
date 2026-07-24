@@ -1,0 +1,175 @@
+{
+  "gates": {
+    "all_audited_nearest_rationals_are_unsafe": true,
+    "all_block_allocations_lie_in_attainable_component": true,
+    "all_block_checkpoints_are_reader_safe": true,
+    "all_rate_errors_below_5_percent": true,
+    "isolated_stationary_residual_below_1e_minus_7": true,
+    "largest_boundary_rate_closer_to_attainable_than_population": true,
+    "stationary_polynomial_irreducible_mod_17": true,
+    "strict_characteristic_time_inflation_above_3": true,
+    "zero_observed_identification_errors_descriptive_only": true
+  },
+  "locked_protocol": {
+    "base_seed": 68001,
+    "denominator_audit": [
+      100,
+      1000,
+      10000,
+      100000
+    ],
+    "high_channel_error": 0.05,
+    "log_boundaries": [
+      10000.0,
+      30000.0,
+      100000.0
+    ],
+    "low_channel_error": 0.2,
+    "maximum_relative_rate_error": 0.05,
+    "preregistration": "analysis/n68_finite_attainability_preregister_20260716.md",
+    "repeats": [
+      12000,
+      8000,
+      4000
+    ]
+  },
+  "rational_rows": [
+    {
+      "denominator": 100,
+      "distance_to_isolated": 0.0003392096755339964,
+      "nearest_fraction": 0.0,
+      "numerator": 0,
+      "reader_risk": 0.04901480247034604,
+      "reader_safe": false,
+      "risk_excess": 4.356331502810423e-05,
+      "risk_threshold": 0.04897123915531794
+    },
+    {
+      "denominator": 1000,
+      "distance_to_isolated": 0.0003392096755339964,
+      "nearest_fraction": 0.0,
+      "numerator": 0,
+      "reader_risk": 0.04901480247034604,
+      "reader_safe": false,
+      "risk_excess": 4.356331502810423e-05,
+      "risk_threshold": 0.04897123915531794
+    },
+    {
+      "denominator": 10000,
+      "distance_to_isolated": 3.920967553399643e-05,
+      "nearest_fraction": 0.0003,
+      "numerator": 3,
+      "reader_risk": 0.048971815177107206,
+      "reader_safe": false,
+      "risk_excess": 5.760217892669672e-07,
+      "risk_threshold": 0.04897123915531794
+    },
+    {
+      "denominator": 100000,
+      "distance_to_isolated": 7.903244660036231e-07,
+      "nearest_fraction": 0.00034,
+      "numerator": 34,
+      "reader_risk": 0.04897123938901904,
+      "reader_safe": false,
+      "risk_excess": 2.337011001385392e-10,
+      "risk_threshold": 0.04897123915531794
+    }
+  ],
+  "schema_version": 1,
+  "scope": [
+    "Local synthetic two-environment complete-record experiment.",
+    "Deterministic bounded correction responses make terminal ridge risk an exact function of finite action counts.",
+    "The arithmetic witness is a theorem falsifier for unrestricted population-mixture optimization, not a prevalence claim.",
+    "Ville's inequality, not zero Monte Carlo errors, controls identification error.",
+    "No N54 artifact, server output, empirical cache, or fresh external label is used."
+  ],
+  "simulation_rows": [
+    {
+      "asymptotic_normalized_queries": 1.1765276133968778,
+      "block_information": 84.9958801317713,
+      "block_size": 100,
+      "first_action_count": 99,
+      "first_action_fraction": 0.99,
+      "five_se_normalized_lower": 1.1809073408675692,
+      "five_se_normalized_upper": 1.1822193257990974,
+      "identification_error_count": 0,
+      "identification_error_rate": 0.0,
+      "information_per_query": 0.8499588013177131,
+      "log_boundary": 10000.0,
+      "maximum_blocks_observed": 125,
+      "mean_queries": 11815.633333333333,
+      "normalized_mean_queries": 1.1815633333333333,
+      "query_standard_error": 1.31198493152814,
+      "relative_rate_error": 0.004280154480961395,
+      "repeats": 12000,
+      "risk_threshold": 0.04897123915531794,
+      "seed": 68001,
+      "terminal_reader_risk": 0.04258425971351774,
+      "terminal_reader_safe": true,
+      "ville_error_bound": 0.0
+    },
+    {
+      "asymptotic_normalized_queries": 1.1727788467077218,
+      "block_information": 148.3655682300723,
+      "block_size": 174,
+      "first_action_count": 172,
+      "first_action_fraction": 0.9885057471264368,
+      "five_se_normalized_lower": 1.1752257276712808,
+      "five_se_normalized_upper": 1.176172572328719,
+      "identification_error_count": 0,
+      "identification_error_rate": 0.0,
+      "information_per_query": 0.8526756794831741,
+      "log_boundary": 30000.0,
+      "maximum_blocks_observed": 208,
+      "mean_queries": 35270.9745,
+      "normalized_mean_queries": 1.1756991499999998,
+      "query_standard_error": 2.8405339723148417,
+      "relative_rate_error": 0.002490071594040088,
+      "repeats": 8000,
+      "risk_threshold": 0.04897123915531794,
+      "seed": 68002,
+      "terminal_reader_risk": 0.046026292385274586,
+      "terminal_reader_safe": true,
+      "ville_error_bound": 0.0
+    },
+    {
+      "asymptotic_normalized_queries": 1.1699745640455372,
+      "block_information": 270.9460613433147,
+      "block_size": 317,
+      "first_action_count": 313,
+      "first_action_fraction": 0.9873817034700315,
+      "five_se_normalized_lower": 1.1711452363241779,
+      "five_se_normalized_upper": 1.1718794286758223,
+      "identification_error_count": 0,
+      "identification_error_rate": 0.0,
+      "information_per_query": 0.8547194364142419,
+      "log_boundary": 100000.0,
+      "maximum_blocks_observed": 375,
+      "mean_queries": 117151.23325,
+      "normalized_mean_queries": 1.1715123325,
+      "query_standard_error": 7.341923516445789,
+      "relative_rate_error": 0.001314360586734088,
+      "repeats": 4000,
+      "risk_threshold": 0.04897123915531794,
+      "seed": 68003,
+      "terminal_reader_risk": 0.04883350625657874,
+      "terminal_reader_safe": true,
+      "ville_error_bound": 0.0
+    }
+  ],
+  "status": "PASS_N68_FINITE_ATTAINABILITY",
+  "witness": {
+    "attainable_component_left": 0.9873283111502522,
+    "characteristic_time_inflation": 3.0993532254991525,
+    "finitely_attainable_information": 0.8548165153159312,
+    "high_information": 2.6499950812497963,
+    "isolated_fraction": 0.0003392096755339964,
+    "isolated_point_is_irrational": true,
+    "low_information": 0.8317766166719344,
+    "modulo_17_roots": [],
+    "population_viable_information": 2.649378323954377,
+    "right_component_minimizer": 0.999732687249829,
+    "risk_threshold": 0.04897123915531794,
+    "stationary_residual": 0.0
+  }
+}

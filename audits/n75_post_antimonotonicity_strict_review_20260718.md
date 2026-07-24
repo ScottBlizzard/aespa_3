@@ -1,0 +1,201 @@
+# N75 Post-Antimonotonicity Strict Review
+
+Date: 2026-07-18
+
+## Review setup
+
+- **Input scope:** the current eight-page main manuscript, seven-page
+  supplement, N72--N75 theory and formal reports, the N75 collision audit, both
+  independent N75 audits, current figures, and the 195-test source suite.
+- **Assessment boundary:** this is a strict pre-submission assessment of the
+  current AAAI theory paper. It does not infer a practical mandatory-reuse
+  application, automatic component discovery, or a stochastic completion
+  theorem that is not present in the supplied manuscript.
+- **Shared manuscript claim summary:** when every atomic response must be
+  retained for both identification and a declared fitted reader, reader
+  viability restricts diagnostic information, can disconnect the safe
+  allocation domain, and can destroy free disposal. The paper gives an exact
+  bounded-family characteristic time, a ledger-conditioned divisible
+  completion objective, an integer antimonotonicity construction, and a
+  certificate-guarded component-persistent test.
+- **Visible evidence base:** three theorems, two propositions, exact bounded
+  constructions, a complete proof supplement, a fixed ridge witness in which
+  remaining integer completion changes from 1 to 34, a 12-cell family
+  reconstruction with prescribed increases up to 1000, completion-crossover
+  evidence, 195 passing tests, and two passing N75 audits.
+- **Missing materials affecting confidence:** a theorem that turns the
+  count-level antimonotonicity result into an increase in optimal or explicitly
+  achievable expected additional stopping time under a fixed-confidence
+  sequential release rule; a documented external contract where split use is
+  unavailable; and automatic construction of reader-safe components and
+  certificates.
+
+## Reviewer 1
+
+- **Overall assessment:** The new free-disposal result is more surprising and
+  more defensible than a generic solver or rounding claim. The proof is exact
+  and the equal-information construction cleanly removes corrupted-history
+  explanations. The main technical vulnerability is a semantic gap between the
+  paper's title-level statement about release delay and Proposition 2's
+  deterministic count/KL completion object.
+- **Who would be interested in the results, and why:** researchers in
+  sequential testing, pure exploration, data reuse, and constrained
+  experimental design would care because the paper identifies a terminal
+  obligation under which a trusted informative record can have negative
+  marginal continuation value.
+- **Major strengths:** Theorem 1 remains a genuine stopped-policy
+  characteristic-time theorem. Proposition 2 proves exact antimonotonicity
+  without unequal information, bias, or post-hoc deletion. The fixed ridge
+  reconstruction and arbitrary prescribed finite increase make the mechanism
+  auditable. Scope controls correctly separate deterministic completion from
+  stochastic stopping.
+- **Major concerns:** `A_Z` uses a deterministic information budget
+  `d^T(c+x) >= L`; it is not itself the expected additional sample size of a
+  delta-correct sequential procedure. The completion-aware block test proves
+  conditional first-order achievability, but it does not show that adding the
+  record increases its expected remaining stopping time, nor that an optimal
+  mandatory-reuse policy suffers that increase. A skeptical reviewer can
+  therefore accept every proposition while rejecting the broad reading of
+  "delays release."
+- **Technical failings that need to be addressed before the case is
+  established:** prove a stochastic sequential corollary or theorem. Starting
+  from two explicit retained ledgers, compare valid release policies under the
+  same diagnostic law, error target, reader, and threshold. Give an upper bound
+  on expected additional queries before the record and a reader-alignment lower
+  bound after it, with parameters for which the latter is strictly larger. The
+  comparison must condition or average over the retained diagnostic outcomes
+  explicitly.
+- **Assessment against Nature-style criteria:** originality is high for the
+  mandatory-reuse mechanism; scientific importance is strong within sequential
+  design; interdisciplinary reach remains unverified; technical soundness is
+  high for stated deterministic claims and incomplete for the title's natural
+  stochastic interpretation; readability is strong for specialists.
+- **Recommendation posture:** potentially strong theory paper after one
+  stochastic antimonotonicity theorem closes the title-to-result gap.
+
+## Reviewer 2
+
+- **Overall assessment:** N75 improves novelty by moving from an elementary
+  completion envelope to a negative marginal-value theorem. The direct
+  predecessors on trusted and biased offline data are handled correctly.
+  However, the arbitrary finite increase varies the reader threshold with the
+  prescribed gap, and the strongest empirical values remain generated by one
+  synthetic ridge family.
+- **Who would be interested in the results, and why:** trustworthy-ML and
+  active-data researchers may value a formal counterexample to the intuition
+  that trusted historical data can only help, provided the paper makes clear
+  that the harmed quantity is time to a joint certified release.
+- **Major strengths:** The split-use falsifier prevents universal overclaiming.
+  Equal positive information on both actions is a strong control. The paper
+  cites ordinary offline BAI as monotone and biased-history BAI as a distinct
+  mechanism. The phrase "remaining records to the next valid release" is much
+  narrower than generic "more data hurts."
+- **Major concerns:** The finite prescribed-gap family changes `a`, hence the
+  deployment threshold, with `M`. This proves an unbounded family but not
+  divergence in one fixed practical contract. More importantly, the
+  deterministic KL boundary can be summarized as dilution debt overwhelming
+  one unit of evidence. Without a fixed-confidence consequence, some reviewers
+  may regard the result as exact bookkeeping around a constructed terminal
+  set.
+- **Technical failings that need to be addressed before the case is
+  established:** retain the current family theorem, but add a sequential result
+  with a fixed reader instance for each comparison and an observable stopping
+  rule. A finite-state or bounded-overshoot proof is preferable to another
+  Monte Carlo-only claim. Do not broaden to generic data valuation or add a
+  benchmark.
+- **Assessment against Nature-style criteria:** the problem/counterexample
+  package is original; broad importance is plausible but conditional; the
+  technical mechanism is rigorous; practical prevalence and automatic
+  deployment remain unsupported.
+- **Recommendation posture:** supportive if the next result demonstrates that
+  the count-level reversal has an operational sequential consequence.
+
+## Reviewer 3
+
+- **Overall assessment:** The manuscript now has a hard, counterintuitive
+  headline and a coherent sequence from contract to information tax, geometry,
+  immutable-history reversal, and certified persistence. The abstract is still
+  dense, and the most surprising claim appears after substantial machinery.
+- **Who would be interested in the results, and why:** a broad ML reader can
+  understand "one record, two mandatory uses" and "more evidence but farther
+  from release"; specialists can evaluate the exact characteristic-time and
+  completion results.
+- **Major strengths:** Figure 1 states the falsifier, Figure 2 supplies a true
+  sequential theorem, and Figure 3 explains disconnected geometry and
+  completion reversal. The limits paragraph explicitly states count-level
+  scope, changing thresholds, supplied interfaces, and synthetic evidence.
+- **Major concerns:** The abstract's first sentence sounds like an operational
+  stopping-time result, while the exact `1 -> 34` statement is an integer
+  completion calculation. The paper asks nonspecialists to distinguish
+  population information, deterministic KL mass, realized likelihood, and
+  certified release with little space. This distinction is defensible but
+  currently carries too much of the title's burden.
+- **Technical failings that need to be addressed before the case is
+  established:** add one sentence-level bridge only after a stochastic theorem
+  exists: the deterministic reversal is not merely a surrogate because it
+  forces a strict increase in expected additional queries for an explicit
+  fixed-confidence release policy or optimum. If that theorem cannot be proved,
+  narrow the title and abstract to "completion cost."
+- **Assessment against Nature-style criteria:** specialist readability is high;
+  nonspecialist readability is moderate; originality is visible; broad
+  significance remains conditional on the contract and on closing the
+  operational-release interpretation.
+- **Recommendation posture:** narrative is close, but the title should not
+  outrun the stochastic result.
+
+## Cross-review synthesis
+
+- **Consensus strengths:** exact complete-record contract; a genuine
+  split-use falsifier; stopped characteristic-time theory; unique-answer
+  reader-induced disconnection; equal-information immutable-data reversal;
+  careful collision ownership; complete proof and audit closure; and strong
+  seven-page presentation.
+- **Consensus technical risks:** Proposition 2 is count-level, whereas the
+  title naturally suggests stochastic time to release; Theorem 3 does not
+  connect the added record to an increased expected remaining stopping time;
+  the prescribed-gap family varies its threshold; components and certificates
+  are supplied; practical necessity of no-exclusion reuse is not documented.
+- **Where emphasis differs across reviewers:** Reviewer 1 treats the missing
+  stochastic comparison as a theorem gap. Reviewer 2 treats it as the boundary
+  between novel operational behavior and constructed bookkeeping. Reviewer 3
+  treats it as a title/reader-expectation mismatch.
+- **Broad-interest / significance readout:** the result is arresting and
+  technically meaningful within sequential experimental design. A stochastic
+  release-delay theorem would materially increase both algorithmic credibility
+  and headline precision without widening the paper.
+- **Most important issue to resolve:** prove that, for an explicit
+  fixed-confidence mandatory-reuse problem, one additional equally informative
+  immutable record strictly increases expected optimal or explicitly bounded
+  additional queries to a certified release.
+
+## Risk / unsupported claims
+
+- **High:** interpreting Proposition 2 as an established increase in optimal
+  expected sequential stopping time.
+- **Medium-high:** the current title and first abstract sentence being read in
+  that stronger stochastic sense.
+- **Medium:** practical prevalence of mandatory no-exclusion contracts.
+- **Medium:** automatic component and certificate construction.
+- **Low:** integer antimonotonicity, the `1 -> 34` ridge calculation, arbitrary
+  prescribed finite count increase, citation ownership, audit integrity, and
+  page-limit compliance.
+
+## Five-dimension readout
+
+| Dimension | Current level | Main reason it is not higher |
+|---|---:|---|
+| Core idea / originality | 8.7/10 | The mandatory-reuse reversal is strong, but practical prevalence is unknown. |
+| Technical soundness | 8.7/10 | Scoped claims are exact; the natural stochastic reading is not yet proved. |
+| Algorithmic novelty | 7.4/10 | Certified persistence is conditional and the reversal is count-level. |
+| Experimental evidence | 8.4/10 for a theory paper | Hard audited constructions; no external contract or stochastic reversal test. |
+| Writing and figures | 8.8/10 | Strong line, but the title and opening sentence carry a stronger operational reading. |
+
+## Review decision for the next round
+
+`OPEN_N76_STOCHASTIC_RELEASE_ANTIMONOTONICITY_THEORY_ONLY`
+
+Do not add a benchmark, fresh labels, or a wider method. The admissible upgrade
+is one fixed-confidence theorem and executable audit showing that an additional
+equally informative immutable record can strictly increase expected remaining
+queries to a certified mandatory-reuse release. If this cannot be established,
+narrow the title and abstract to deterministic completion cost.

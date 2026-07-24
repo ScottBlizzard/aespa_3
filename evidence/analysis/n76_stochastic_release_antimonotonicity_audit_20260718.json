@@ -1,0 +1,140 @@
+{
+  "checks": {
+    "clean_eight_page_main_and_nine_page_supplement": true,
+    "csv_and_json_are_identical": true,
+    "formal_status_and_fifteen_gates_pass": true,
+    "independent_formula_reconstruction_matches": true,
+    "nine_instance_family_grid_is_strict": true,
+    "reader_facing_claim_and_full_proof_are_present": true,
+    "seeded_800k_path_audit_matches_exact_result": true,
+    "seventeen_current_visual_qa_renders_exist": true
+  },
+  "csv_sha256": "B6BA0D02CF48B23A1210E5BDC5B961DB11C093B8DD2C848BDB6AB061C1363372",
+  "exact_reconstruction": {
+    "after_alignment_lower_bound": 4,
+    "boundary_steps": 2,
+    "component_denominator": 6,
+    "epsilon": 0.05,
+    "exact_before_expected_additions": 1.2099447513812156,
+    "exact_error_probability": 0.0027624309392265197,
+    "log_likelihood_step": 2.9444389791664403,
+    "per_record_information": 2.6499950812497963,
+    "post_pre_lower_ratio": 3.3059360730593603,
+    "reader_threshold": 0.019290123456790126,
+    "strict_expected_gap": 2.7900552486187844
+  },
+  "formal_sha256": "A377899CE1A84F9C6282F5625B7F4E72D3F997C8C2A80C19586016D0BF986DF8",
+  "main_log_counts": {
+    "latex_error": 0,
+    "latex_warning": 0,
+    "overfull": 0,
+    "package_warning": 0,
+    "undefined": 0,
+    "underfull": 0
+  },
+  "main_page_count": 8,
+  "main_page_sizes": [
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ]
+  ],
+  "paper_sha256": "D038E69902F45C42097C8DECC184A519D915D819718AE4335ACF709E47BC3BEA",
+  "schema_version": 1,
+  "status": "PASS_N76_STOCHASTIC_RELEASE_ANTIMONOTONICITY_AUDIT",
+  "supplement_log_counts": {
+    "latex_error": 0,
+    "latex_warning": 0,
+    "overfull": 0,
+    "package_warning": 0,
+    "undefined": 0,
+    "underfull": 0
+  },
+  "supplement_page_count": 9,
+  "supplement_page_sizes": [
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ],
+    [
+      612.0,
+      792.0
+    ]
+  ],
+  "supplement_sha256": "4AFB782AF6DEB89D2F1784165A622E79E0156DD8E51D70B460699B6DA9384B15",
+  "visual_qa_sha256": {
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-1.png": "9DDA33937E0CA89827D4E4C6CA4AEBBCFE9406359B49A2A28C5BE1DD16E896FD",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-2.png": "2130C7531296C507B37B7028F55E37A28741FAB382849DB20566B745E1C396B0",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-3.png": "AD27A03E54672F75D5FD875E5724C4752D5F3048150380D09C09604C40EFF662",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-4.png": "CFCE91A8047AB039DF7505CA597C48EDC89C43E4F0B4B70648D4B0403570D5EB",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-5.png": "E3AE8EFE28AEAB460952491A4B3EC1CDD49927FF70D92E0566C1772EE7ED73D9",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-6.png": "081BF1B20A82597A862180CB5224CFC753D020201BE1180AB1410D195AFE74BB",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-7.png": "145719C39E66FBE3D649B22B74998D2EF617433DE13E22E13974D2FEEFA8919F",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\main\\page-8.png": "7B5A4CFDC27162697CC0ADD869231C06F71F5DCFF21C574DC3ED849CEAA462DF",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-1.png": "788B4BCF8B26138FCA806495E7DBD9615453C370E95D605E6B9276FC7136E3F6",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-2.png": "6BBDCD08C01B6DBCD3DC04FFEBC3D5A24C1F9B94AC27FA4C2C386BE4A21337FA",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-3.png": "4CF18803476A6624DF7AA5F0DC3181A778C00E8BB697CEBF936AC4AD48D0C51A",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-4.png": "3C6605A61D79CD8C8E11F1F7E6057B3FD774D0AF5344FA0FDE2DC990F512238E",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-5.png": "AC8CEDFE982D6E8970540B75783A24939C84A8EE01F732841A6AF1E320F8DA58",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-6.png": "5A9116DF5B0F3B0DB41B598707FC43D84D7A0F281D6EB365EC2A8BA2B0597DCC",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-7.png": "5E3D4A5BAFEE55ACDF0A708E5EC5E157960A682856521CE4F9544827537AF585",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-8.png": "B6D5A2E1D8E889B73DBCFE8BECB88444A111837EA89102DF10E311071433CDD2",
+    "analysis\\paper_assets\\qa\\n76_stochastic_reversal\\supp\\page-9.png": "587EBACA556183CD6CC463F6F26184B7795B80FEFAC90F826995B39112C188D8"
+  }
+}

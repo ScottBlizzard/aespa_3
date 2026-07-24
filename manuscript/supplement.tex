@@ -1,0 +1,906 @@
+\documentclass[10pt]{article}
+
+\usepackage[letterpaper,margin=0.75in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{booktabs}
+\usepackage{microtype}
+\usepackage{newtxtext,newtxmath}
+
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\newtheorem{proposition}{Proposition}
+\newtheorem{definition}{Definition}
+\newtheorem{remark}{Remark}
+
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\KL}{\operatorname{KL}}
+\newcommand{\R}{\mathcal R}
+\newcommand{\Q}{\mathcal Q}
+\newcommand{\F}{\mathcal F}
+\newcommand{\Iviab}{I_{\mathrm{viab}}}
+\newcommand{\TKL}{T_{\mathrm{KL}}}
+\newcommand{\AZ}{A_{\mathbb Z}}
+
+\title{Supplementary Proofs for\\
+\textit{When an Informative Record Delays Release:\\
+Free-Disposal Failure under Mandatory Reuse}}
+\author{Anonymous submission}
+\date{}
+
+\begin{document}
+\maketitle
+
+This supplement proves the free-disposal characterization, characteristic
+time, reader geometry, completion and rounding results, free-disposal
+reversals, and conditional component achievability.  The release certificate
+is supplied rather than generic.
+
+\section{Free-disposal characterization}
+
+Fix a finite environment family $\Theta$.  At retained ledger $h$, let
+$\Pi(h)$ be the valid continuation policies.  For $\pi\in\Pi(h)$, define its
+release profile
+\[
+ z_h(\pi)=
+ \{\E_\theta C_\pi,e_\theta(\pi),s_\theta(\pi)\}_{\theta\in\Theta},
+\]
+where $C_\pi$ is future query count, $e_\theta$ is declaration-error
+probability, and $s_\theta$ is terminal reader-unsafety probability.  All
+coordinates take values in $[0,+\infty]$, and comparisons are coordinatewise.
+The attainable dominance region is
+\[
+ \mathcal D(h)=
+ \{b:\text{there is }\pi\in\Pi(h)\text{ with }z_h(\pi)\leq b\}.
+\]
+For a coordinatewise nondecreasing extended-valued functional $\Phi$, let
+$V_\Phi(h)=\inf_{\pi\in\Pi(h)}\Phi(z_h(\pi))$.
+
+\begin{theorem}[Free-disposal characterization]
+For every ledger $h$ and complete record $r$, the following are equivalent:
+\[
+ \mathcal D(h\oplus r)\supseteq\mathcal D(h)
+ \quad\Longleftrightarrow\quad
+ V_\Phi(h\oplus r)\leq V_\Phi(h)
+ \quad\text{for every coordinatewise nondecreasing }\Phi.
+\]
+If every continuation from $h$ has a continuation from $h\oplus r$ with a
+weakly smaller release profile, then the equivalent conditions hold.  Split
+use has this lifting property whenever the new record's correction can receive
+zero reader weight after response.
+\end{theorem}
+
+\begin{proof}
+Suppose first that the dominance-region inclusion holds.  For any
+$\pi\in\Pi(h)$, the point $z_h(\pi)$ belongs to $\mathcal D(h)$ and therefore
+to $\mathcal D(h\oplus r)$.  Hence some $\pi'\in\Pi(h\oplus r)$ satisfies
+$z_{h\oplus r}(\pi')\leq z_h(\pi)$.  Monotonicity of $\Phi$ gives
+\[
+ V_\Phi(h\oplus r)
+ \leq\Phi(z_{h\oplus r}(\pi'))
+ \leq\Phi(z_h(\pi)).
+\]
+Taking the infimum over $\pi$ proves the value inequality.
+
+Conversely, suppose the region inclusion fails.  Choose
+$b\in\mathcal D(h)\setminus\mathcal D(h\oplus r)$ and define the monotone
+threshold objective
+\[
+ \Phi_b(z)=\mathbf 1\{z\nleq b\}.
+\]
+Some continuation from $h$ has profile at most $b$, so $V_{\Phi_b}(h)=0$.
+No continuation from $h\oplus r$ does, so $V_{\Phi_b}(h\oplus r)=1$, which
+contradicts free disposal for every monotone objective.
+
+The policy-level lifting property directly places each point of
+$\mathcal D(h)$ in $\mathcal D(h\oplus r)$.  Under split use, run the old
+continuation, ignore the added diagnostic field, and assign zero reader weight
+to its correction.  This preserves future-query law and declaration while
+weakly worsening no release-profile coordinate, completing the lift.
+\end{proof}
+
+\section{Bounded paired family}
+
+There are two environments $\theta\in\{-1,+1\}$ and two actions
+$j\in\{h,l\}$.  Conditional on action $j$,
+\[
+ \Prob_\theta(X=\theta)=1-\varepsilon_j,
+ \qquad
+ \Prob_\theta(X=-\theta)=\varepsilon_j,
+ \qquad 0<\varepsilon_h<\varepsilon_l<\tfrac12.
+\]
+The correction returned in the same atomic record is $Z=s_jX$, with
+$s_h=-1$ and $s_l=+1$.  The terminal intercept reader is
+$\widehat w_t=t^{-1}\sum_{i\leq t}Z_i$, and its deployment risk is
+$\R_\theta(w)=(w-\theta)^2$.  Define
+\[
+ U_i=1-\theta Z_i\in\{0,2\},
+ \qquad
+ d_h=\E_\theta[U_i\mid A_i=h]=2(1-\varepsilon_h),
+ \qquad
+ d_l=2\varepsilon_l.
+\]
+Then
+\[
+ \R_\theta(\widehat w_t)
+ =\left(t^{-1}\sum_{i\leq t}U_i\right)^2.
+\]
+The action information is
+\[
+ K_j=(1-2\varepsilon_j)
+ \log\frac{1-\varepsilon_j}{\varepsilon_j},
+\]
+and, for $q_h+q_l=1$,
+\[
+ \Q_\rho=\{q:d_hq_h+d_lq_l\leq\sqrt\rho\},
+ \qquad
+ \Iviab(\rho)=\max_{q\in\Q_\rho}(q_hK_h+q_lK_l).
+\]
+
+\subsection{Stopped lower bound}
+
+Let $\F_t$ be the full adaptive transcript filtration.  Actions are
+$\F_{t-1}$-measurable, and $\tau=\tau_\delta$ is an almost-surely finite
+stopping time under both environments.  Let $D_\theta$ be the event that the
+terminal declaration equals $\theta$.  The policy is $\delta$-correct when
+$\Prob_{-\theta}(D_\theta)\leq\delta$ and
+$\Prob_\theta(D_\theta)\geq1-\delta$.
+
+Write
+\[
+ \Lambda_t=\log\frac{d\Prob_\theta|_{\F_t}}
+ {d\Prob_{-\theta}|_{\F_t}},
+ \qquad L=\log(1/\delta).
+\]
+Predictable action probabilities are identical under the two measures and
+cancel from the likelihood ratio.
+
+\begin{lemma}[Stopped likelihood floor]
+For every $\gamma\in(0,1)$,
+\[
+ \Prob_\theta\{D_\theta,\Lambda_\tau<(1-\gamma)L\}
+ \leq\delta^\gamma.
+\]
+\end{lemma}
+
+\begin{proof}
+On the displayed event, the stopped change-of-measure identity gives
+\[
+ \Prob_\theta\{D_\theta,\Lambda_\tau<(1-\gamma)L\}
+ =\E_{-\theta}
+ \left[e^{\Lambda_\tau}
+ \mathbf 1\{D_\theta,\Lambda_\tau<(1-\gamma)L\}\right].
+\]
+This is at most
+$e^{(1-\gamma)L}\Prob_{-\theta}(D_\theta)
+\leq e^{(1-\gamma)L}\delta=\delta^\gamma$.
+Optional stopping is not used; the identity holds for the stopped
+Radon--Nikodym derivative because $\tau$ is finite under both measures.
+\end{proof}
+
+Let
+\[
+ M_t^\Lambda=\Lambda_t-\sum_{i\leq t}K_{A_i},
+ \qquad
+ M_t^R=\sum_{i\leq t}(U_i-d_{A_i}).
+\]
+Both are martingales under $\Prob_\theta$ with bounded increments.  Let
+$a_{\max}$ bound the absolute log-likelihood increment and let $c_0$ be a
+common Azuma constant.
+
+\begin{lemma}[Uniform linear envelopes]
+For all $n_0\geq1$ and $\epsilon>0$,
+\[
+ \Prob_\theta\left(
+ \sup_{t\geq n_0}|M_t^\Lambda|>\epsilon t
+ \text{ or }
+ \sup_{t\geq n_0}|M_t^R|>\epsilon t
+ \right)
+ \leq c_0\sum_{t\geq n_0}e^{-c_0^{-1}\epsilon^2t}.
+\]
+\end{lemma}
+
+\begin{proof}
+Azuma--Hoeffding at a fixed $t$ bounds each of the four one-sided events by
+$\exp(-c\epsilon^2t)$.  A union bound over $t\geq n_0$ yields the claim.
+\end{proof}
+
+\begin{theorem}[Viable characteristic-time lower bound]
+Assume $\Q_\rho$ contains a strictly feasible point and
+$\Iviab(\rho)>0$.  If the mandatory-reuse policy is $\delta$-correct and
+\[
+ \Prob_\theta\{\R_\theta(\widehat w_\tau)\leq\rho\}
+ \geq1-\eta_\delta,
+ \qquad \eta_\delta\to0,
+\]
+then
+\[
+ \liminf_{\delta\downarrow0}
+ \frac{\E_\theta\tau}{\log(1/\delta)}
+ \geq\frac1{\Iviab(\rho)}.
+\]
+\end{theorem}
+
+\begin{proof}
+Choose
+$\gamma_L=\epsilon_L=L^{-1/8}$ and
+$n_0=\lceil L^{3/4}\rceil$.  Bounded likelihood increments imply
+$\tau\geq(1-\gamma_L)L/a_{\max}>n_0$ on the likelihood-floor event for all
+large $L$.  On the terminal reader-safety event and the uniform martingale
+event,
+\[
+ \frac{d_hN_h(\tau)+d_lN_l(\tau)}{\tau}
+ \leq\sqrt\rho+\epsilon_L.
+\]
+Thus the stopped empirical allocation belongs to
+$\Q_{(\sqrt\rho+\epsilon_L)^2}$.  The likelihood envelope also gives
+\[
+ \Lambda_\tau
+ \leq\tau\left\{
+ \Iviab((\sqrt\rho+\epsilon_L)^2)+\epsilon_L
+ \right\}.
+\]
+Intersect this event with $D_\theta$ and the likelihood floor.  On the
+intersection,
+\[
+ \tau\geq
+ \frac{(1-\gamma_L)L}
+ {\Iviab((\sqrt\rho+\epsilon_L)^2)+\epsilon_L}.
+\]
+The complement has probability at most
+\[
+ \delta+\eta_\delta+\delta^{\gamma_L}
+ +c_0\sum_{t\geq n_0}e^{-c_0^{-1}\epsilon_L^2t}=o(1),
+\]
+because $\epsilon_L^2n_0=L^{1/2}$.  Multiplying the deterministic lower
+bound by the intersection probability lower-bounds $\E_\theta\tau$.
+Finally, the two-action linear program is continuous from the right at
+$\rho$ when a strict feasible point exists.  Divide by $L$ and let
+$L\to\infty$.
+\end{proof}
+
+\subsection{Matching construction}
+
+Let $q^\star$ maximize $\Iviab(\rho)$, let $q^0$ be strictly feasible, and
+set
+\[
+ q^\delta=(1-s_L)q^\star+s_Lq^0,
+ \qquad s_L=L^{-1/4}.
+\]
+Draw actions independently from $q^\delta$ and stop when the log-likelihood
+ratio leaves $[-L,L]$.
+
+\begin{lemma}[Finite mean and error]
+The wrong-boundary probability is at most $e^{-L}$, the stopping time has
+finite mean, and if
+$\mu_L=\sum_jq_j^\delta K_j$, then
+\[
+ \frac{L(1-2e^{-L})-a_{\max}e^{-L}}{\mu_L}
+ \leq\E_\theta\tau
+ \leq\frac{L+a_{\max}}{\mu_L}.
+\]
+\end{lemma}
+
+\begin{proof}
+The likelihood-ratio exponential is a nonnegative martingale under the wrong
+environment, so Ville's inequality gives the error bound.  Positive drift and
+bounded increments imply that a fixed-length block has a fixed positive
+probability of crossing the correct boundary; geometric blocking gives finite
+mean.  Wald's identity is therefore applicable.  At stopping, the correct
+overshoot is at most $a_{\max}$ and the wrong endpoint contributes at most its
+$e^{-L}$ probability, yielding the two bounds.
+\end{proof}
+
+\begin{lemma}[Asymptotic reader safety]
+There is $c>0$ such that
+\[
+ \Prob_\theta\{\R_\theta(\widehat w_\tau)>\rho\}
+ \leq O\{e^{-c\sqrt L}\}.
+\]
+\end{lemma}
+
+\begin{proof}
+Strict feasibility of $q^0$ makes the mean shortfall under $q^\delta$ at
+least $c_1s_L$ below $\sqrt\rho$ for some $c_1>0$.  Every likelihood
+increment is at most $a_{\max}$, hence $\tau\geq L/a_{\max}$.  The variables
+$U_i$ are i.i.d., bounded, and have the required mean under the randomized
+mixture.  A time-uniform Hoeffding union bound over
+$t\geq L/a_{\max}$ is at most
+$C\exp(-cLs_L^2)=C\exp(-c\sqrt L)$.
+\end{proof}
+
+Because $\mu_L\to\Iviab(\rho)$, the two lemmas give the matching limsup and
+complete the proof of Theorem 1 in the main manuscript.
+
+\section{Reader-induced viability}
+
+For a finite action set, define
+\[
+ F_\theta(w;q)=r(w)+\sum_aq_af_{\theta,a}(w),
+ \qquad
+ w_\theta(q)=\arg\min_wF_\theta(w;q).
+\]
+
+\begin{theorem}[Continuity and implicit derivative]
+Suppose $F_\theta(\cdot;q)$ is uniformly $\mu$-strongly convex, its minimizer
+path lies in a compact set on which all $\nabla f_{\theta,a}$ are bounded, and
+$r,f_{\theta,a}$ are twice continuously differentiable.  Then $w_\theta(q)$
+is unique and Lipschitz on the simplex.  If $G_\theta$ is continuous, then
+$\Q_\theta(\rho)=\{q:G_\theta(w_\theta(q))\leq\rho\}$ is compact.  For every
+simplex-tangent direction $v$,
+\[
+ Dw_\theta(q)[v]
+ =-H_\theta(q)^{-1}\sum_av_a\nabla f_{\theta,a}(w_\theta(q)),
+ \quad
+ H_\theta(q)=\nabla_w^2F_\theta(w_\theta(q);q).
+\]
+\end{theorem}
+
+\begin{proof}
+Let $w=w_\theta(q)$ and $w'=w_\theta(q')$.  Strong monotonicity and the two
+first-order conditions imply
+\[
+ \mu\|w-w'\|_2
+ \leq\left\|\sum_a(q_a-q'_a)\nabla f_{\theta,a}(w')\right\|_2
+ \leq G_0\|q-q'\|_1.
+\]
+This proves uniqueness and Lipschitz continuity.  The risk sublevel set is
+closed and lies in the compact simplex.  Differentiating the first-order
+condition in direction $v$ and using
+$H_\theta(q)\succeq\mu I$ gives the displayed derivative.
+\end{proof}
+
+\subsection{One-time empirical certificate}
+
+The finite certificate in Eq. (17) of the main manuscript is a fixed-time
+statement.  On a radius-$R$ ball, cover parameter space by an $\eta$-net of
+size at most $(1+2R/\eta)^d$.  For each coordinate and net point, bounded
+martingale differences give
+\[
+ \left\|\nabla\widehat F_B(w)-\nabla F_\theta(w;q_B)\right\|_2
+ \leq
+ \left\{\frac{8dG^2}{B}
+ \log\frac{2d(1+2R/\eta)^d}{\alpha}\right\}^{1/2}
+ +2L_g\eta
+\]
+simultaneously with probability $1-\alpha$.  Strong convexity and the two
+first-order conditions convert this gradient bound into
+\[
+ \|\widehat w_B-w_\theta(q_B)\|_2\leq\Delta_B/\mu.
+\]
+An $L_R$-Lipschitz deployment risk then differs by at most
+$L_R\Delta_B/\mu$.  This fixed-time construction is not silently reused as
+the uniform release certificate below; an anytime implementation must supply
+its own uniform validity.
+
+\section{Ledger-conditioned release completion}
+
+Fix a true simple environment $\theta$ and let
+\[
+ d_{\theta,a}=\KL(P_\theta^a\Vert P_{-\theta}^a)>0,
+ \qquad I_\theta(p)=\sum_a p_a d_{\theta,a}.
+\]
+The retained ledger has deterministic size $n$ and allocation $q$.  For a
+terminal allocation $p$, define
+\[
+ \beta(q,p)=\min_{a:q_a>0}\frac{p_a}{q_a},
+\]
+with $\beta(q,p)=0$ if an action with positive old mass has zero terminal
+mass.  For a supplied compact reader-safe component $C$, set
+\begin{equation}
+ \TKL(n,q,C,L)
+ =\inf_{\substack{p\in C\\I_\theta(p)>0}}
+ \max\left\{\frac{n}{\beta(q,p)},\frac{L}{I_\theta(p)}\right\},
+ \qquad
+ A_{\mathrm{KL}}=\TKL-n.
+ \label{eq:supp-kl-completion}
+\end{equation}
+
+\begin{proposition}[Exact deterministic KL completion]
+In the divisible-mass relaxation,
+Eq.~\eqref{eq:supp-kl-completion} is exactly the minimum terminal ledger size
+that retains every old count, ends in $C$, and has deterministic KL budget at
+least $L$.
+\end{proposition}
+
+\begin{proof}
+A terminal pair $(T,p)$ is append-only feasible exactly when
+$Tp_a\geq nq_a$ for every action.  This coordinatewise condition is
+equivalent to $T\geq n/\beta(q,p)$.  The terminal KL budget is
+$T I_\theta(p)$, so the evidence requirement is equivalent to
+$T\geq L/I_\theta(p)$.  For fixed $p$, the smallest feasible $T$ is the
+maximum in Eq.~\eqref{eq:supp-kl-completion}; minimizing over $C$ gives the
+lower bound.  Conversely, whenever both inequalities hold, the residual
+counts $Tp-nq$ are nonnegative and sum to $T-n$.  They define an append-only
+continuation attaining $(T,p)$, which proves exactness.
+\end{proof}
+
+\begin{proposition}[Monotone feasibility and componentwise computation]
+For $T\geq n$, let
+\[
+ \mathcal F_C(T)
+ =\{p\in C:Tp\geq nq,\ T I_\theta(p)\geq L\}.
+\]
+Then
+\[
+ \TKL(n,q,C,L)
+ =\inf\{T\geq n:\mathcal F_C(T)\ne\varnothing\},
+\]
+and $\mathcal F_C(T)\ne\varnothing$ implies
+$\mathcal F_C(T')\ne\varnothing$ for every $T'\geq T$.  If $C$ is convex,
+each $\mathcal F_C(T)$ is convex.  Consequently, given a feasible upper bound
+$U$, bisection returns an interval of width at most $\epsilon$ containing
+$\TKL$ after at most
+$\lceil\log_2((U-n)/\epsilon)\rceil$ convex-feasibility calls.  If
+$C=\bigcup_{j=1}^J C_j$ is a finite union, then
+\[
+ \TKL(n,q,C,L)=\min_{1\leq j\leq J}\TKL(n,q,C_j,L).
+\]
+\end{proposition}
+
+\begin{proof}
+The exact-completion proposition shows that a mass $T$ is feasible precisely
+when some $p\in C$ satisfies the two displayed inequalities.  If they hold at
+$T$, they continue to hold at every larger $T'$ because all coordinates and
+$I_\theta(p)$ are nonnegative.  For fixed $T$, the inequalities are affine in
+$p$, so their intersection with convex $C$ is convex.  Monotonicity gives the
+bisection count.  Finally, feasibility over a finite union is equivalent to
+feasibility in at least one component, and taking the first feasible mass gives
+the componentwise minimum.
+\end{proof}
+
+\begin{proposition}[Robust integer realization]
+\label{prop:integer-rounding}
+Let the retained counts be $c=nq\in\mathbb N_0^K$, and let
+$d_a=d_{\theta,a}\geq0$.  Suppose $p\in C$ has $p_{\min}=\min_a p_a>0$ and a
+reader margin $\gamma>0$ such that
+\[
+ \{u\in\Delta_K:\|u-p\|_\infty\leq\gamma\}\subseteq C.
+\]
+If $T_0p\geq c$ and $T_0I_\theta(p)\geq L$, then every integer
+\begin{equation}
+ T\geq
+ \max\left\{
+ T_0+\frac1{p_{\min}},\
+ T_0+\frac{\|d\|_1}{I_\theta(p)},\
+ \frac1\gamma
+ \right\}
+ \label{eq:rounding-mass}
+\end{equation}
+admits integer terminal counts $N\geq c$ with
+$\mathbf 1^\top N=T$, $N/T\in C$, and $d^\top N\geq L$.  Thus a robust
+divisible design has integer overhead bounded independently of $n$ and $L$
+when $p_{\min}$, $\gamma$, and $I_\theta(p)$ are fixed.
+\end{proposition}
+
+\begin{proof}
+Balanced rounding gives $N\in\mathbb N_0^K$ with
+$\mathbf 1^\top N=T$ and $|N_a-Tp_a|<1$ for every $a$: floor every coordinate
+and allocate the remaining units to the largest fractional parts.
+The first lower bound in Eq.~\eqref{eq:rounding-mass} gives
+$Tp_a\geq T_0p_a+1\geq c_a+1$, hence $N_a\geq c_a$.  The third gives
+$\|N/T-p\|_\infty<1/T\leq\gamma$, so $N/T\in C$.  Finally,
+\[
+ d^\top N
+ \geq T I_\theta(p)-\|d\|_1
+ \geq T_0I_\theta(p)\geq L,
+\]
+where the second lower bound on $T$ supplies the possible rounding loss.
+\end{proof}
+
+\begin{proposition}[Candidate-conditioned stochastic lower bound]
+Suppose $C$ is convex.  Consider a predictable one-sided confirmation rule
+with finite mean terminal size $\tau$, no deletion of the initial $nq$ counts,
+$q_\tau\in C$ almost surely, and true-candidate log likelihood
+$\Lambda_\tau\geq L$ almost surely.  If the predictable-sampling Wald identity
+holds, then
+\[
+ \E_\theta\tau\geq\TKL(n,q,C,L).
+\]
+\end{proposition}
+
+\begin{proof}
+Define the size-weighted mean terminal allocation
+\[
+ \bar p=\frac{\E_\theta[\tau q_\tau]}{\E_\theta\tau}.
+\]
+It is a convex combination of points in $C$, hence $\bar p\in C$.  Retained
+counts imply
+$\E_\theta\tau\,\bar p_a=\E_\theta N_a(\tau)\geq nq_a$ for every action, so
+$\E_\theta\tau\geq n/\beta(q,\bar p)$.  Predictable Wald sampling gives
+\[
+ \E_\theta\Lambda_\tau
+ =\sum_a d_{\theta,a}\E_\theta N_a(\tau)
+ =\E_\theta\tau I_\theta(\bar p)\geq L.
+\]
+Thus the mean terminal size exceeds both terms in the maximum at $\bar p$,
+and therefore exceeds their infimum over $C$.
+\end{proof}
+
+\subsection{Loss of free disposal}
+
+Let $c\in\mathbb N_0^K$ be retained action counts,
+$n=\mathbf 1^\top c>0$, and let $d\in\mathbb R_+^K$ contain the diagnostic KL
+information of each action for one fixed candidate.  For a reader-safe terminal
+set $C\subseteq\Delta_K$, define the exact integer continuation cost
+\begin{equation}
+ \AZ(c,C,L)=\min_{x\in\mathbb N_0^K}
+ \left\{\mathbf 1^\top x:
+ \frac{c+x}{n+\mathbf 1^\top x}\in C,
+ d^\top(c+x)\geq L\right\},
+ \label{eq:supp-integer-completion}
+\end{equation}
+with value $+\infty$ if no continuation exists.
+
+\begin{proposition}[Immutable-data antimonotonicity]
+For unrestricted terminal allocation,
+\[
+ \AZ(c+e_a,\Delta_K,L)\leq\AZ(c,\Delta_K,L)
+ \quad\text{for every }a.
+\]
+Under mandatory response reuse, for every integers $r,M\geq1$ there are two
+actions with $d_1=d_2=1$, boundary $L=1+r$, and a uniformly $1$-strongly convex
+declared reader with reader-safe set $C$ such that
+\[
+ \AZ((0,1),C,L)=r,
+ \qquad
+ \AZ((1,1),C,L)=r+M.
+\]
+Under split use, the remaining cost after the added action-1 record is instead
+$r-1$.
+\end{proposition}
+
+\begin{proof}
+When $C=\Delta_K$, take any $x$ feasible from $c$.  The same $x$ is feasible
+from $c+e_a$: there is no terminal reader restriction and
+$d^\top(c+e_a+x)\geq d^\top(c+x)$ because $d_a\geq0$.  Minimizing over $x$
+proves free-disposal monotonicity.
+
+For the reversal, set $D=r+M+2$ and $a=1/D$.  Action 1 has deterministic
+correction target one and action 2 target zero.  Declare
+\[
+ F(w;p)=\frac12\{p(w-1)^2+(1-p)w^2\}.
+\]
+Its Hessian is one and its unique population minimizer is $w(p)=p$.  Use
+deployment risk $G(w)=w^2(1-w)^2$ and threshold
+$\rho=a^2(1-a)^2$.  On $p\in[0,1]$, $p(1-p)$ increases to $1/2$ and then
+decreases symmetrically, so the reader-safe set is exactly
+$C=[0,a]\cup[1-a,1]$.
+
+From $c=(0,1)$, evidence requires at least $r$ additions because the initial
+information is one.  Adding $r$ action-2 records attains the boundary while
+remaining at allocation zero, proving $\AZ((0,1),C,L)=r$.
+
+After the immutable action-1 record, $c=(1,1)$.  With $s$ additions, the
+smallest attainable action-1 fraction is $1/(2+s)$ and the largest is
+$(1+s)/(2+s)$.  Reaching either $[0,1/D]$ or $[1-1/D,1]$ therefore requires
+$s\geq D-2=r+M$, and equality is attained by adding records from only action 2
+or only action 1.  Evidence alone requires only $r-1$ additions, so reader
+alignment dominates and $\AZ((1,1),C,L)=r+M$.  Under split use, the new
+diagnostic field contributes one information unit while its correction is
+excluded; $r-1$ further action-2 records then suffice.
+\end{proof}
+
+\subsection{Fixed-confidence stochastic reversal}
+
+In the same two-action reader family, give both actions the identical
+diagnostic law
+\[
+ \Prob_\theta(X=\theta)=1-\varepsilon,\qquad
+ \Prob_\theta(X=-\theta)=\varepsilon .
+\]
+Let $\kappa=\log\{(1-\varepsilon)/\varepsilon\}$,
+$r=\varepsilon/(1-\varepsilon)$, and let an exact-safe release identify
+$\theta$ by a likelihood walk stopped at $\pm m\kappa$, $m\geq2$.
+
+\begin{proposition}[Expected-query antimonotonicity]
+Let $V_\delta(c)$ be the infimum ex-ante expected number of future queries when
+an initial ledger with prescribed action counts $c$ is freshly drawn and
+revealed, correctness is joint over initialization and continuation, and the
+full retained reader allocation is safe at release.  For
+\[
+ \delta_m=\frac{r^m}{1+r^m},\qquad
+ U_-(\varepsilon,m)
+ =\frac{m}{1-2\varepsilon}\frac{1-r^m}{1+r^m}-1,
+\]
+every integer $D>2+U_-(\varepsilon,m)$ admits the fixed reader threshold
+$\rho=D^{-2}(1-D^{-1})^2$ for which
+\[
+ V_{\delta_m}((0,1))\leq U_-(\varepsilon,m)
+ <D-2\leq V_{\delta_m}((1,1)).
+\]
+\end{proposition}
+
+\begin{proof}
+From $(0,1)$, query only action 2.  The reader fraction remains zero, hence is
+safe pathwise.  Standard gambler's-ruin identities for the biased walk give
+wrong-boundary probability $r^m/(1+r^m)$ and expected total length
+\[
+ \frac{m}{1-2\varepsilon}\frac{1-r^m}{1+r^m}.
+\]
+One diagnostic record is already retained, yielding the upper bound $U_-$.
+After the equally informative action-1 record, the ledger is $(1,1)$.  With
+$s$ additions its attainable action-1 fractions lie between $1/(2+s)$ and
+$(1+s)/(2+s)$.  The reader-safe set is
+$[0,1/D]\cup[1-1/D,1]$, so every safe release has $s\geq D-2$, regardless of
+the diagnostic outcomes.  A finite valid policy first appends $D-2$ action-1
+records and then continues action 1 until the same likelihood boundary is
+crossed.  Thus the post-record value is finite and obeys the stated lower
+bound.
+\end{proof}
+
+For $\varepsilon=0.05$, $m=2$, and $D=6$, the error is exactly $1/362$,
+$U_-=1.2099447514$, and every post-record safe policy needs at least four
+future queries.  Hence the added record creates a strict gap exceeding
+$2.790055$ and a lower ratio exceeding $3.305936$.
+
+For the frozen ridge components
+\[
+ C_{\mathrm L}=[0,0.0149870235],\qquad
+ C_{\mathrm R}=[0.9720403354,1],
+\]
+give both actions information $d>0$, start from one action-2 record, and set
+$L=2d$.  One more action-2 record meets evidence and stays in $C_{\mathrm L}$,
+so the initial cost is one.  After an action-1 record, evidence is complete but
+the allocation is $1/2$.  Pure action-2 and pure action-1 continuations first
+enter the left and right components after, respectively,
+\[
+ \left\lceil\frac{1}{0.0149870235}-2\right\rceil=65,
+ \qquad
+ \left\lceil\frac{2(0.9720403354)-1}{1-0.9720403354}\right\rceil=34
+\]
+records.  Hence the exact remaining mandatory cost changes from $1$ to $34$.
+Split use masks the new correction while retaining its diagnostic field, so its
+post-record cost is zero.
+
+\subsection{Transition debt as the zero-boundary term}
+
+At $L=0$, define
+\[
+ \beta(q,C)=\sup_{p\in C}\beta(q,p),
+ \qquad \mathsf D(q,C)=\beta(q,C)^{-1}-1.
+\]
+Then $A_{\mathrm{KL}}(n,q,C,0)=n\mathsf D(q,C)$.  If an optimizer
+$p^\star$ has $0<\beta(q,C)<1$, its residual append allocation is
+\[
+ r=\frac{p^\star-\beta(q,C)q}{1-\beta(q,C)}.
+\]
+Every coordinate is nonnegative, the coordinates sum to one, and
+$p^\star=\beta q+(1-\beta)r$.  Hence the zero-boundary debt is exact in
+divisible mass.  It is directional, can be infinite, and prices a selected
+component rather than a policy free to choose any viable component.
+
+For the binary ridge witness, starting at $q=(1/2,1/2)$ and entering the right
+interval $[c_R,1]$ requires
+\[
+ m\geq n\frac{c_R-1/2}{1-c_R}=n\mathsf D(q,C_R).
+\]
+Pure action-1 appends attain the first integer entry
+$\lceil n\mathsf D(q,C_R)\rceil$; pure action-2 appends give the analogous
+left-component formula.
+
+\subsection{Two-action component reversal}
+
+Let $p$ be the first-action fraction, with components
+$C_{\mathrm L}=[0,a]$ and $C_{\mathrm R}=[b,1]$, and start from
+$q\in(a,b)$.  Suppose action information satisfies $d_1>d_0$ and
+$I(p)=pd_0+(1-p)d_1$.  Direct minimization of
+Eq.~\eqref{eq:supp-kl-completion} gives
+\[
+ p_{\mathrm L}(L)
+ =\min\left\{a,\frac{nq d_1}{L+nq(d_1-d_0)}\right\},
+ \qquad
+ T_{\mathrm L}(L)
+ =\max\left\{\frac{nq}{p_{\mathrm L}(L)},
+               \frac{L}{I(p_{\mathrm L}(L))}\right\},
+\]
+and
+\[
+ T_{\mathrm R}(L)
+ =\max\left\{\frac{n(1-q)}{1-b},\frac{L}{I(b)}\right\}.
+\]
+For the frozen ridge geometry,
+\[
+ a=0.0149870,\quad b=0.9720403,\quad n=100,\quad q=0.95,
+ \quad d_0=0.6371456,\quad d_1=1.6144631.
+\]
+The two terminal-size curves cross at $L=4211.9608$.  At $L=100$, the
+information-favored left component requires $6238.817$ additions while the
+right component requires $78.829$.  At $L=12000$, the left component requires
+$7390.320$ additions while the debt-favored right component requires
+$17959.476$.  Thus neither information-only nor debt-only component selection
+is uniformly optimal at finite history.
+
+For supplied components $C_1,\ldots,C_J$, the completion-aware selector is
+\[
+ j_{\mathrm{KL}}(n,q,L)
+ \in\arg\min_j\TKL(n,q,C_j,L).
+\]
+The selected component is cached per candidate environment.  Recomputing a
+different minimizer after every likelihood fluctuation could reintroduce the
+oracle-averaging failure; later visits therefore track the cached component.
+The exact formula above is not claimed to equal a general stochastic expected
+stopping time.  The stochastic proposition is a lower bound, and rounding,
+likelihood overshoot, and release-certificate delay remain possible.
+
+\section{Component-persistent block test}
+
+\subsection{Executable release-certificate interface}
+
+Let $\mathcal T_L$ be the complete-block check times and $\F_t$ the retained
+ledger filtration.
+
+\begin{definition}[Uniform release certificate]
+A process $U_t$, $t\in\mathcal T_L$, is a uniformly $\alpha_L$-valid release
+certificate if it is $\F_t$-measurable and, for every environment $\theta$,
+\[
+ \Prob_\theta(E_{\theta,L})\geq1-\alpha_L,
+ \qquad
+ E_{\theta,L}=
+ \{\R_\theta(\widehat w_t)\leq U_t
+   \text{ for all }t\in\mathcal T_L\}.
+\]
+It is exact when $\alpha_L=0$.
+\end{definition}
+
+The algorithm consumes $U_t$ as an observable input and never evaluates the
+unknown environment label.  In the ridge experiment,
+$U_t=\|\widehat w_t-w^\star\|_2^2$ is a function of the retained ledger and
+known deployment target, so the certificate is exact.  In other applications,
+an upper confidence process may be used, but its validity is an additional
+problem-specific obligation.
+
+For each candidate $\theta$ and boundary $L$, let an offline oracle supply a
+finite labelled collection of connected components of the reader-safe set.
+At the candidate's first visit, evaluate
+Eq.~\eqref{eq:supp-kl-completion} on the current ledger, resolve ties by a fixed
+ordering, and cache the selected component.  Let a cached completion minimizer
+admit a vanishing interior perturbation to a rational block
+$q_{\theta,L}$ of denominator $b_L$ in the cached connected component
+$C_{\theta,L}\subseteq\Q_\theta(\rho)$, with
+\[
+ G_\theta(w_\theta(q_{\theta,L}))\leq\rho-\gamma_L,
+ \qquad
+ I_{\theta,L}\to I_\theta^{\mathrm{fin}}>0.
+\]
+At a check time, compute the likelihood MLE $\widehat\theta$, append one
+complete cached $q_{\widehat\theta,L}$ block, and check again.  Release only if
+the GLR crosses the boundary, the complete-ledger allocation lies in
+$C_{\widehat\theta,L}$, and $U_t\leq\rho$.  Candidate changes may change the
+component, but every return to a candidate reuses its cached choice.
+
+\subsection{Auxiliary lemmas}
+
+\begin{lemma}[Error control at block times]
+For either true environment, the probability of crossing the wrong GLR
+boundary is at most $e^{-L}$.
+\end{lemma}
+
+\begin{proof}
+The block selected at each check time is a measurable function of the common
+past.  Therefore the likelihood-ratio process remains a nonnegative
+martingale under the opposite environment.  Ville's inequality bounds a wrong
+crossing at any time by $e^{-L}$; restricting inspection to block times cannot
+increase the event.
+\end{proof}
+
+\begin{lemma}[Eventual component residence]
+Assume the MLE has a last-exit block index $J_L$ with the family
+$\{J_L\}_L$ uniformly integrable.  If
+\[
+ \frac{b_L}{L\gamma_L}\to0,
+\]
+then, by the first check time of order $L$ after the last exit, the retained
+allocation is $o_p(\gamma_L)$ from the true target block.  Its expected
+transient contribution is also $o(\gamma_L)$.
+\end{lemma}
+
+\begin{proof}
+Before the last exit, at most $b_LJ_L$ records are appended in blocks that need
+not equal the true target.  At a total sample size $t\asymp L$, their allocation
+weight is at most $b_LJ_L/t$.  Uniform integrability gives
+$\E J_L=O(1)$ and uniform tail control.  Hence
+$b_LJ_L/L=o_p(\gamma_L)$ and its expectation is $o(\gamma_L)$.  The incomplete
+block rounding error is at most $b_L/t$ and obeys the same bound.
+\end{proof}
+
+\begin{lemma}[Both release guards eventually open]
+Assume the population risk map
+$q\mapsto G_\theta(w_\theta(q))$ is locally $K$-Lipschitz at each target block,
+the target has margin $\gamma_L$, and for small $x>0$ the supplied certificate
+is eventually sharp along a fixed target schedule:
+\[
+ \Prob_\theta\{U_t-G_\theta(w_\theta(q_t))>x\}
+ \leq c_1e^{-c_2tx^2}.
+\]
+If
+\[
+ \gamma_L\to0,
+ \qquad
+ \sqrt{L/\log L}\,\gamma_L\to\infty,
+ \qquad
+ b_L/(L\gamma_L)\to0,
+\]
+then after the MLE's last exit the allocation and certificate guards open
+almost surely, and their expected delay is $o(L)$.
+\end{lemma}
+
+\begin{proof}
+The preceding lemma makes allocation contamination and block rounding
+$o_p(\gamma_L)$.  Local Lipschitzness therefore leaves a population risk
+margin at least $\gamma_L/2$ with probability tending to one.  Every point in
+this sufficiently small neighborhood is joined to the target block by a line
+segment that remains below risk $\rho$.  Hence it lies in the same connected
+component $C_{\theta,L}$, and the allocation guard opens.
+For $t\asymp L$, certificate failure above the remaining margin is bounded by
+\[
+ c_1\exp(-c_3L\gamma_L^2).
+\]
+The scaling $L\gamma_L^2/\log L\to\infty$ makes the sum over subsequent block
+checks finite and makes its tail contribution to expected delay $o(L)$.
+Borel--Cantelli gives eventual opening almost surely.  Uniform integrability of
+the pre-last-exit mass and the geometric/exponential post-exit tails give the
+expected-delay statement.
+\end{proof}
+
+\begin{lemma}[First-order block stopping time]
+Under the positive-drift and bounded-increment assumptions, after the last
+exit the accumulated correct log likelihood per record converges to
+$I_{\theta,L}$, and complete-block inspection adds at most $O(b_L)$ overshoot.
+Consequently,
+\[
+ \E_\theta\tau
+ \leq\frac{L}{I_{\theta,L}}+o(L).
+\]
+\end{lemma}
+
+\begin{proof}
+After the last exit, blocks are i.i.d. conditional on their fixed action
+counts, have positive expected log-likelihood gain $b_LI_{\theta,L}$, and have
+bounded increments.  Standard exponential concentration controls deviations
+of the block sums.  The records before the last exit have expected mass
+$O(b_L\E J_L)=o(L)$, block overshoot is $O(b_L)=o(L)$, and the preceding lemma
+makes both guard delays $o(L)$.  Summing the exponential tails yields the
+displayed expectation bound.
+\end{proof}
+
+\begin{theorem}[Conditional component achievability]
+Under the assumptions in the preceding lemmas and $\alpha_L\to0$, the
+component-persistent block test satisfies
+\[
+ \Prob_\theta(\mathrm{wrong})\leq e^{-L},
+ \qquad
+ \Prob_\theta(\tau<\infty)=1,
+ \qquad
+ q_\tau\in C_{\widehat\theta,L},
+\]
+\[
+ \Prob_\theta\{\text{every release is reader-safe}\}
+ \geq1-\alpha_L,
+ \qquad
+ \limsup_{L\to\infty}\frac{\E_\theta\tau}{L}
+ \leq\frac1{I_\theta^{\mathrm{fin}}}.
+\]
+When the certificate is exact, release safety is pathwise.
+\end{theorem}
+
+\begin{proof}
+The first auxiliary lemma gives error control.  Positive drift and eventual
+guard opening give almost-sure termination.  Component membership holds by
+the explicit release condition.  On $E_{\theta,L}$, the condition
+$U_t\leq\rho$ implies true reader risk at most $\rho$ simultaneously at every
+release, proving the safety probability and its exact-certificate special
+case.  The first-order stopping lemma and
+$I_{\theta,L}\to I_\theta^{\mathrm{fin}}$ give the limsup.
+\end{proof}
+
+\begin{remark}[Scope]
+Connected components, blocks, and the certificate are supplied; matching
+equality needs a separate stopped lower bound.  KL completion is
+divisible-mass exact.
+Expected-query reversal is ex ante, while its post-record alignment bound is
+pathwise.
+\end{remark}
+
+\end{document}
