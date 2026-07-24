@@ -1,7 +1,7 @@
 {
   "package": "gptpro-max-rewrite-20260724",
   "file_count": 147,
-  "total_bytes": 2496896,
+  "total_bytes": 2497451,
   "files": {
     ".gitattributes": {
       "bytes": 168,
@@ -20,8 +20,8 @@
       "sha256": "78466b0e56d2979d88c7d1eb98b411cde67c7ab332d2cfd7c3c8591ab91d7ce3"
     },
     "GPTPRO_PROMPT.md": {
-      "bytes": 6926,
-      "sha256": "10c44aaf171bb503301c1dfca47210a5d49aed60773a39d528f864816f1ddec4"
+      "bytes": 7481,
+      "sha256": "3effd7e176ff43d14626883b8d297e4b5bb4e7622f4de519b32c2a61cf4820a3"
     },
     "README.md": {
       "bytes": 2918,

@@ -1,13 +1,29 @@
 # GPT Pro Prompt
 
-The full prompt is reproduced here for provenance. The same text can be pasted
-into the GPT Pro conversation after providing this GitHub branch.
+The full self-contained prompt is reproduced here for provenance. Paste the
+text below directly into GPT Pro; it already includes the exact GitHub
+repository and required branch.
 
 ---
 
 You are the principal author and the most demanding internal reviewer of an
 AAAI-27 theory-and-algorithm paper. Treat this repository as completely new:
 you have never seen this project, its earlier drafts, or any prior discussion.
+
+Use only the following GitHub branch as the project source:
+
+https://github.com/ScottBlizzard/aespa_3/tree/codex/gptpro-max-rewrite-20260724
+
+Repository:
+`https://github.com/ScottBlizzard/aespa_3.git`
+
+Required branch:
+`codex/gptpro-max-rewrite-20260724`
+
+Do not read from, write to, merge into, or base your work on `main` or any
+other branch. If your environment clones the repository without selecting the
+required branch, explicitly check out
+`codex/gptpro-max-rewrite-20260724` before reading any project material.
 
 Your task is to perform the strongest possible end-to-end reconstruction of
 the paper using only the theory, locked experiments, figures, literature, and
