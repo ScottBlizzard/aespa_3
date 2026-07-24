@@ -13,7 +13,7 @@ claim is allowed.
 
 ## Required Reading Order
 
-Read these files in order before editing:
+Read these files in order before producing the deliverable:
 
 1. `GPTPRO_PROMPT.md`
 2. `REWRITE_OUTPUT_CONTRACT.md`
@@ -25,7 +25,7 @@ Read these files in order before editing:
 8. `audits/submission_proof_audit_20260724.md`
 9. `audits/claim_evidence_strict_audit_20260723.md`
 10. `audits/linear_reviewer_story_audit_20260723.md`
-11. `audits/theory_ceiling_upgrade_strict_review_20260723.md`
+11. `audits/theory_ceiling_upgrade_20260723.md`
 12. the remaining `audits/`, `evidence/`, and `literature/` files as needed
 
 ## Authority Order
@@ -64,4 +64,8 @@ When historical materials disagree:
 - `literature/`: reference index, bibliography, and collision/ownership
   audits.
 
-The final rewritten source must remain in `manuscript/paper.tex`.
+The only final output must be `GPTPRO_MAX_REWRITE.md`. It must contain the
+complete proposed replacement for `manuscript/paper.tex` in a fenced `latex`
+block together with the rationale, audits, reviewer simulations, and
+implementation checklist required by `REWRITE_OUTPUT_CONTRACT.md`. No other
+tracked file may be modified.

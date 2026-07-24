@@ -1,7 +1,7 @@
 {
   "package": "gptpro-max-rewrite-20260724",
   "file_count": 147,
-  "total_bytes": 2494913,
+  "total_bytes": 2496896,
   "files": {
     ".gitattributes": {
       "bytes": 168,
@@ -20,16 +20,16 @@
       "sha256": "78466b0e56d2979d88c7d1eb98b411cde67c7ab332d2cfd7c3c8591ab91d7ce3"
     },
     "GPTPRO_PROMPT.md": {
-      "bytes": 5480,
-      "sha256": "5e836ad2ef9be3f7de5c6da2f3c32570b3435841c1203d3b65744d406b98db27"
+      "bytes": 6926,
+      "sha256": "10c44aaf171bb503301c1dfca47210a5d49aed60773a39d528f864816f1ddec4"
     },
     "README.md": {
-      "bytes": 2653,
-      "sha256": "c103e39ed7d67d2ace6d859d6fc85d54fb471505f01ff6131bb6293c02945753"
+      "bytes": 2918,
+      "sha256": "3aa1a1ef8a454b975f290a40d98a72c760e5bb13f84af1e6f4619f214cc1a8ff"
     },
     "REWRITE_OUTPUT_CONTRACT.md": {
-      "bytes": 5794,
-      "sha256": "9ca821ef2b1bf69bd98c457c4c141c54f70b9d573bac2a12151c0a5b8e9d3646"
+      "bytes": 6066,
+      "sha256": "956e3d715836fdeda3508941d63101b880483ca8685ac44cebb26022bcd7a3b8"
     },
     "STRICT_COMPLIANCE_GAPS.md": {
       "bytes": 2244,

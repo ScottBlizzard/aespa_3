@@ -12,11 +12,11 @@ you have never seen this project, its earlier drafts, or any prior discussion.
 Your task is to perform the strongest possible end-to-end reconstruction of
 the paper using only the theory, locked experiments, figures, literature, and
 rules in this branch. This is not a request for cosmetic polishing. You may
-rewrite `manuscript/paper.tex` from the first sentence to the last, reorder
-sections and theorem presentation, replace transitions, redesign the
-contribution framing, remove weak material, promote underused strong evidence,
-and revise figures/tables/captions when existing assets support the change.
-The goal is to make the existing work achieve its maximum defensible
+rewrite the proposed `manuscript/paper.tex` from the first sentence to the
+last, reorder sections and theorem presentation, replace transitions, redesign
+the contribution framing, remove weak material, promote underused strong
+evidence, and revise figures/tables/captions when existing assets support the
+change. The goal is to make the existing work achieve its maximum defensible
 scientific value without running or proposing any additional experiment.
 
 Read the files in the exact order specified by `README.md`. Before editing,
@@ -55,8 +55,8 @@ Non-negotiable scientific constraints:
 7. Keep the current title exactly. Because abstract registration has closed,
    keep the abstract materially consistent with the current registered
    scientific identity and claims. You may make it clearer and tighter, but
-   place any materially different title/abstract proposal in
-   `REWRITE_RATIONALE.md`, not in the submission source.
+   place any materially different title/abstract proposal in the analysis
+   section of the single deliverable, not in the proposed submission source.
 
 Non-negotiable AAAI-27 constraints:
 
@@ -73,23 +73,46 @@ Non-negotiable AAAI-27 constraints:
 6. Preserve anonymous submission metadata and produce clean PDF/log/font
    checks.
 
-Required outputs:
+Single-output requirement:
 
-1. Directly replace `manuscript/paper.tex` with the complete rewritten source.
-2. Update `manuscript/supplement.tex` only where consistency requires it.
-3. Produce `REWRITE_RATIONALE.md` containing:
+Create exactly one final deliverable named `GPTPRO_MAX_REWRITE.md`. Do not
+modify, create, or commit any other repository file. You may use temporary
+scratch files for compilation or analysis, but remove them before finishing so
+that the final repository diff contains only this Markdown document.
+
+`GPTPRO_MAX_REWRITE.md` must contain, in this order:
+
+1. `Final Thesis and Story`
    - the chosen one-sentence thesis;
-   - the complete reviewer-expectation chain;
+   - the complete linear reviewer-expectation chain;
    - the final section architecture;
-   - what you deleted, demoted, promoted, or reordered and why;
-   - a final claim-evidence map;
-   - strict-rule repairs;
-   - remaining scientific risks.
-4. Produce `REVIEWER_SIMULATION.md` with three independent reviews: broad
-   AAAI, adjacent-area, and expert theory.
-5. Produce `CHANGELOG.md`.
-6. Rebuild the main and supplementary PDFs and report page count, page-8 first
-   line, LaTeX warnings, font status, and metadata status.
+   - what should be deleted, demoted, promoted, or reordered and why.
+2. `Complete Replacement for manuscript/paper.tex`
+   - one fenced `latex` block containing the entire proposed, compilable
+     `paper.tex`, from `\documentclass` through `\end{document}`;
+   - no placeholders, omitted sections, ellipses, or patch notation.
+3. `Supplement Consistency Actions`
+   - only the exact changes required in `supplement.tex`, written as
+     unambiguous replacement instructions or a complete replacement block if
+     extensive changes are essential.
+4. `Final Claim-Evidence and Novelty Audit`
+   - map every abstract/introduction contribution claim to an authorized
+     theorem, locked result, figure, or table;
+   - distinguish proof, construction, and finite numerical audit;
+   - state the ownership boundary against the closest neighboring areas.
+5. `Strict AAAI-27 Compliance Audit`
+   - explain how every issue in `STRICT_COMPLIANCE_GAPS.md` is removed;
+   - report temporary compilation results, page count, page-8 first line,
+     LaTeX warnings, font status, and metadata status when tools permit;
+   - otherwise state exactly which checks remain to be run after extracting
+     the proposed source.
+6. `Three Reviewer Simulations`
+   - independent broad-AAAI, adjacent-area, and expert-theory reviews;
+   - numeric score, confidence, strengths, weaknesses, likely rebuttals, and
+     the strongest remaining rejection risk for each.
+7. `Implementation Checklist`
+   - a concise, deterministic checklist for replacing the local source and
+     verifying the final submission.
 
 You have permission to make radical narrative changes, but not to alter truth.
 Do not preserve the current organization out of inertia. Conversely, do not
@@ -99,5 +122,6 @@ reversals, finite-history component choice, and conditional recovery support
 one another in the most convincing order.
 
 Work autonomously. Do not stop at a proposed outline or a review. Complete the
-actual rewrite, compile it, audit it, and leave the repository with the final
-files requested above.
+full replacement source and all requested audits inside the one Markdown
+deliverable. The final repository diff must contain only
+`GPTPRO_MAX_REWRITE.md`.

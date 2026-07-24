@@ -24,27 +24,25 @@ of results:
 You may choose a better ordering if it is more convincing, but every section
 must advance one central causal story.
 
-## Files You Must Produce
+## The Only File You Must Produce
 
-1. `manuscript/paper.tex`
-   - Rewrite this file directly.
-   - A complete replacement is allowed.
-   - Preserve theorem truth, evidence, citations, and anonymity.
-2. `manuscript/supplement.tex`
-   - Change only when needed to maintain statement/proof consistency.
-3. `REWRITE_RATIONALE.md`
-   - State the chosen one-sentence thesis.
-   - Give the reviewer-expectation chain from title to limitations.
-   - Explain every major deletion, promotion, demotion, and reorder.
-   - Give a final main-text claim-evidence map.
-4. `REVIEWER_SIMULATION.md`
-   - Simulate one broad AAAI reviewer, one adjacent-area reviewer, and one
-     expert theory reviewer.
-   - Identify the strongest remaining objection and how the rewrite answers
-     it.
-5. `CHANGELOG.md`
-   - List all changed files and submission-rule repairs.
-6. Rebuild `manuscript/paper.pdf` and `manuscript/supplement.pdf`.
+Create exactly one final file: `GPTPRO_MAX_REWRITE.md`.
+
+Do not modify `manuscript/paper.tex`, `manuscript/supplement.tex`, PDFs,
+figures, scripts, or any other tracked file. Temporary scratch files may be
+used for compilation and checking, but they must be removed before completion.
+The final repository diff must contain only `GPTPRO_MAX_REWRITE.md`.
+
+The single Markdown deliverable must contain:
+
+1. the chosen thesis, linear reviewer story, final architecture, and rationale;
+2. the complete replacement `paper.tex` in one fenced `latex` block, with no
+   placeholders, omissions, ellipses, or patch notation;
+3. exact supplement consistency actions, if any;
+4. a final claim-evidence and novelty-boundary audit;
+5. a strict AAAI-27 compliance and compilation audit;
+6. three independent reviewer simulations;
+7. a deterministic local implementation and verification checklist.
 
 ## Scientific Non-Negotiables
 
@@ -74,7 +72,8 @@ Keep the abstract materially consistent with the current registered scientific
 content and numerical claims. You may improve clarity and compression, but do
 not introduce a new contribution, remove a registered central contribution, or
 change the paper's scientific identity. Put any proposed materially different
-title or abstract in `REWRITE_RATIONALE.md`, not in the submission source.
+title or abstract in the analysis section of `GPTPRO_MAX_REWRITE.md`, not in
+the proposed submission source.
 
 ## AAAI-27 Format Non-Negotiables
 
@@ -119,12 +118,15 @@ content selection and legal float placement.
 
 Do not declare completion unless:
 
-- the rewritten main paper compiles;
+- `GPTPRO_MAX_REWRITE.md` contains a complete replacement source;
+- the proposed main paper has been compiled in scratch space when tools permit;
 - it has at most seven body pages;
 - the first nonempty line after the body is `References`;
-- all logs are clean;
+- all available checks are reported honestly;
 - every abstract/introduction claim maps to an authorized proof or locked
   result;
-- no strict-rule pattern in `STRICT_COMPLIANCE_GAPS.md` remains;
+- no strict-rule pattern in `STRICT_COMPLIANCE_GAPS.md` remains in the proposed
+  source;
 - the three simulated reviewers can each summarize the same central
-  contribution after one linear read.
+  contribution after one linear read;
+- no tracked file other than `GPTPRO_MAX_REWRITE.md` has changed.
